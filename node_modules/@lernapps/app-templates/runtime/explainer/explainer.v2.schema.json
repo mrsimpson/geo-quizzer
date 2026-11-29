@@ -121,6 +121,9 @@
         },
         "tasks": {
           "$ref": "urn:lernapps:schema:explainer.v1#/$defs/app/properties/tasks"
+        },
+        "engines": {
+          "$ref": "urn:lernapps:schema:explainer.v1#/$defs/app/properties/engines"
         }
       }
     },

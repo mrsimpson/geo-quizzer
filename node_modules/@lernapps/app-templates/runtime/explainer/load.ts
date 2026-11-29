@@ -45,9 +45,20 @@ export { SCHEMA_ID, SCHEMA_ID_V2, type Format } from "./schema.ts";
 export const RULE_URL = "https://lernapps.net/tooling/rules/#explainer-content-valid";
 
 /** What src/ may hold besides the chapter folders. */
-const SRC = "src/ holds only app.yaml, the chapter folders, data/, images/, audio/, components/ and main.ts";
+const SRC = "src/ holds only app.yaml, the chapter folders, data/, images/, audio/, components/, datasets/ and main.ts";
 /** Chapter ids that would collide with other addresses: data files, images, the glossary, the scope, language trees. */
-const RESERVED = new Set(["data", "images", "audio", "glossar", "medien", "components", "assets", "scope", ASSESSMENT]);
+const RESERVED = new Set([
+  "data",
+  "images",
+  "audio",
+  "glossar",
+  "medien",
+  "components",
+  "datasets",
+  "assets",
+  "scope",
+  ASSESSMENT,
+]);
 /** The exercises a recap page may have, components included: enough to check what it repeats, not to practise it. */
 export const MAX_RECAP_EXERCISES = 2;
 const ID = /^[a-z0-9]+(-[a-z0-9]+)*$/;
@@ -208,7 +219,8 @@ export function check(root: string, seeds = SEEDS): { site?: Site; problems: str
   for (const name of entries(src)) {
     const path = join(src, name);
     if (name === "app.yaml" || name === "main.ts") continue;
-    if (name === "components" && isDirectory(path)) continue;
+    // the databases of the SQL engine, which its plugin reads (engines/sql-build.ts)
+    if ((name === "components" || name === "datasets") && isDirectory(path)) continue;
     if (!isDirectory(path)) {
       problems.file(`src/${name}`, `not part of an explainer; ${SRC}`);
     } else if (name === "images") {
@@ -255,7 +267,7 @@ export function check(root: string, seeds = SEEDS): { site?: Site; problems: str
     } else if (RESERVED.has(name) || /^[a-z]{2}$/.test(name)) {
       problems.file(
         `src/${name}/`,
-        `${name} is reserved for the app's addresses (data, images, glossar, components, assets, ${ASSESSMENT} and two-letter language codes); rename the chapter`,
+        `${name} is reserved for the app's addresses (data, images, glossar, components, datasets, assets, ${ASSESSMENT} and two-letter language codes); rename the chapter`,
       );
     } else chapterIds.push(name);
   }

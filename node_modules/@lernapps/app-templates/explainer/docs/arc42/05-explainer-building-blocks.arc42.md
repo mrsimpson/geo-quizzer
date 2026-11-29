@@ -68,6 +68,7 @@ flowchart TB
         bb-self-assessment["Self-assessment"]
         bb-e2e["End-to-end tests"]
         bb-runtime-texts["Runtime texts"]
+        bb-sql-engine["SQL engine"]
     end
     bb-explainer-content["Content"]
     bb-explainer-data["Data files"]
@@ -279,6 +280,24 @@ parent: bb-archetype-runtime
 path: runtime/explainer/islands.ts
 technology: Vue hydration
 requires: if-vue-component, if-task-numbers
+:::
+```
+
+### SQL engine
+
+Built. Only in an app that declares `engines: [sql]`: the vetted engine DuckDB-WASM for queries on the app's databases
+(`dec-vetted-engine`). At build it reads the databases, runs the queries of the SQL exercises in Node and writes their
+results and the engine's files for the browser; in the browser it loads the engine on the first run, from the app's
+own origin, and shows each result as a table.
+
+```arc42
+:::building-block
+id: bb-sql-engine
+title: SQL engine
+parent: bb-archetype-runtime
+path: runtime/explainer/engines
+technology: DuckDB-WASM, Vue
+requires: if-vue-component
 :::
 ```
 

@@ -147,6 +147,14 @@
             }
           }
         },
+        "engines": {
+          "description": "Optional: the vetted engines the app's components use, a targeted exception to the rules of components (dec-vetted-engine). sql: DuckDB-WASM, loaded from the app's own origin on the first run of a query, with the databases of src/datasets/. Without it, no component may use an engine.",
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "enum": ["sql"]
+          }
+        },
         "scope": {
           "description": "The scope for the tutor, never shown to the learner: with it every page has its scope, and the build writes the scope beside each page, chapter and the app, linked from every tutor page. The tutor judges open answers by it, not by general knowledge.",
           "type": "object",
