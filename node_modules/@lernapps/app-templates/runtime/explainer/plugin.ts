@@ -57,6 +57,8 @@ import {
 import { imageType } from "../shared/blocks/image.ts";
 import { AUDIO_TYPE, byteRange } from "../shared/audio.ts";
 import { PAGE_LIST, pageList } from "./page-list.ts";
+import { exampleAnswers, sqlEngine } from "./engines/sql-build.ts";
+import type { Result } from "./engines/sql-result.ts";
 
 const MARKER = "<!-- explainer -->";
 const ISLANDS = "\0lernapps-explainer-islands";
@@ -146,6 +148,7 @@ async function renderComponents(
   site: Site,
   load: Load,
   test: boolean,
+  results: Readonly<Record<string, Result>> = {},
 ): Promise<{ islands: Islands; descriptions: Descriptions; problems: string[] }> {
   const problems: string[] = [];
   const islands = new Map<Block, Map<string, string>>();
@@ -162,7 +165,9 @@ async function renderComponents(
         problems.push(`${place}: ${component.name}.ts: ${problem} (vue-component-exercise-contract)`);
       }
       if (test && contract.length === 0) {
-        for (const { kind, index, message } of exampleProblems(logic, props, block.examples)) {
+        // an SQL exercise's examples are queries, with the results the build computed for them
+        const given = component.engine === "sql" ? exampleAnswers(block.examples, props, results) : block.examples;
+        for (const { kind, index, message } of exampleProblems(logic, props, given)) {
           problems.push(
             `${examples[kind][index] ?? place}: ${component.name}.ts: ${message} (vue-component-exercise-contract)`,
           );
@@ -184,6 +189,7 @@ async function renderComponents(
         // the task of number 1, as the islands hydrate it
         ...(component.exercise ? { seed: descriptions.get(block)?.seeds[0] ?? 1 } : {}),
         ...(component.checked ? { checked: false } : {}),
+        ...(component.lang === true ? { lang } : {}),
       });
       const warnings = new Set<string>();
       app.config.warnHandler = (message) => warnings.add(message);
@@ -266,6 +272,7 @@ export function explainer(): Plugin[] {
   let islandsChunk: string | undefined;
   let devServer: ViteDevServer | undefined;
   const load = () => (site ??= loadSite(root));
+  const sql = sqlEngine(() => root, load);
   /** What this version changes against EXPLAINER_BASE, once per build and per change of the content. */
   const changes = (): SiteDiff | undefined => {
     if (diff === null) diff = diffAgainstBase(load(), root);
@@ -290,8 +297,15 @@ export function explainer(): Plugin[] {
       } catch (error) {
         this.error(error instanceof Error ? error.message : String(error));
       }
+      // the SQL engine: the declaration, the databases and the results of the exercises' queries (dec-vetted-engine)
+      let results: Readonly<Record<string, Result>> = {};
+      if ((content.app.engines ?? []).length > 0 || content.components.some((use) => use.component.engine)) {
+        const ready = await sql.prepared();
+        if (ready.problems.length > 0) this.error(new ContentError(ready.problems, content.app.format ?? 1).message);
+        results = ready.results;
+      }
       if (command !== "build" || content.components.length === 0) return;
-      const rendered = await withServer(root, (loader) => renderComponents(content, loader, true));
+      const rendered = await withServer(root, (loader) => renderComponents(content, loader, true, results), [sql]);
       if (rendered.problems.length > 0) {
         this.error(new ContentError(rendered.problems, content.app.format ?? 1).message);
       }
@@ -547,5 +561,5 @@ export function explainer(): Plugin[] {
       });
     },
   };
-  return [vueWhenComponents(), main];
+  return [vueWhenComponents(), sql, main];
 }

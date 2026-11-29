@@ -89,6 +89,8 @@ export interface App {
     text?: Text;
     out: readonly Text[];
   };
+  /** The vetted engines its components use (engines/sql-build.ts, dec-vetted-engine): sql, DuckDB-WASM. */
+  engines?: readonly "sql"[];
 }
 
 /**
@@ -270,7 +272,7 @@ export interface ComponentInfo {
   file: string;
   /** The .vue file's absolute path. */
   path: string;
-  /** The props a block gives: every declared prop but seed, which the explainer gives an exercise component. */
+  /** The props a block gives: every declared prop but seed, checked and lang, which the explainer gives. */
   props: Readonly<Record<string, Field>>;
   /** Whether it emits answer: an exercise, which gets the seed of its task number as the prop seed. */
   exercise: boolean;
@@ -278,6 +280,10 @@ export interface ComponentInfo {
   checked: boolean;
   /** Whether it keeps its nojs text, folded as a text description, once it runs, rather than replacing it. */
   caption: boolean;
+  /** Whether it declares the prop lang, which the explainer sets to the page's language. */
+  lang?: boolean;
+  /** The vetted engine its code uses (dec-vetted-engine). */
+  engine?: "sql";
   /** The absolute path of its logic module <Name>.ts, for an exercise. */
   logic?: string;
 }

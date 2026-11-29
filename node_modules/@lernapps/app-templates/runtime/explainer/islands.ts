@@ -15,6 +15,7 @@
 // for the result line of "Zurück zum Tutor", result.ts; message the app's message, for the lines of "Ich verstehe das
 // nicht", stuck.ts). After the right answer, or "Lösung zeigen" after a wrong one, it shows the solution of the task
 // number shown, from the build's template of them (describe); "Lösung zeigen" sends REVEALED_EVENT for the result.
+// A component that declares the prop lang gets the page's language (data-lang).
 // An exercise component gets the seed of its task number as the prop seed, from the table of its distinct tasks the
 // build ships (data-seeds; tasks.ts): the build rendered task number 1, it hydrates with it, and then moves to the
 // number the address names (?<id>=<n>, wrapped into 1 to N) or to a random one (number 1 in an app with tasks: { start: first }); "Aufgabe Nr. <n>" shows above
@@ -171,6 +172,8 @@ async function hydrate(
   const props = JSON.parse(
     element.querySelector(":scope > script.explainer-component-props")?.textContent ?? "{}",
   ) as Record<string, unknown>;
+  // the page's language, for a component that declares the prop lang
+  if (element.dataset["lang"] !== undefined) props["lang"] = element.ownerDocument.documentElement.lang || "de";
   const feedback = element.querySelector<HTMLElement>(":scope > .question-feedback");
   const { default: component } = await load();
   if (element.dataset["exercise"] === undefined || loadLogic === undefined) {

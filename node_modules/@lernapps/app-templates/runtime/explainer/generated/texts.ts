@@ -17,8 +17,11 @@ const ONE_BRACE = new RegExp(String.raw`(?<!\{)\{(${PATH})\}(?!\})`, "g");
 const BRACED = /\{\{([^{}]*)\}\}/g;
 const PATH_ONLY = new RegExp(String.raw`^${PATH}$`);
 const SPACED = new RegExp(String.raw`\{\{\s*(${PATH})\s*\}\}`, "g");
-/** A formula ($…$) or a run of prose, in a template. */
-const SEGMENT = /\$((?:\\.|[^\\$\n])+?)\$|([^$]+)/g;
+/**
+ * A piece of a template: an escaped dollar sign or code (1), never a formula; a formula $…$ (2); or a run of prose (3)
+ * (pieces.ts, as the build renders plain texts).
+ */
+const SEGMENT = /(\\\$|`[^`\n]+`)|\$((?:\\.|[^\\$\n])+?)\$|((?:[^$\\`]|\\(?!\$))+|[$`])/g;
 /** A chemical formula whose whole argument is one placeholder: \ce{{{e.gl}}}. */
 const CHEM = new RegExp(String.raw`\\ce\{\{\{(${PATH})\}\}\}`, "g");
 /** The start of the token of a placeholder that is the whole argument of \ce: ⟦ce:e.gl⟧. */
@@ -64,18 +67,20 @@ export function answerLabel(spec: Generated, task: Task, lang: string): string {
  * formula the build set for the task's value (LanguageTemplates.chem).
  */
 export function tokenize(text: string): string {
-  return text.replace(SEGMENT, (whole, math: string | undefined, prose: string | undefined) =>
-    math !== undefined
-      ? `$${math
-          .replace(CHEM, (_chem, path: string) => `{\\text{⟦${CHEM_TOKEN}${path}⟧}}`)
-          .replace(PLACEHOLDER, (_placeholder, path: string) => `{\\text{⟦${path}⟧}}`)}$`
-      : (prose ?? whole).replace(PLACEHOLDER, (_placeholder, path: string) => `⟦${path}⟧`),
+  return text.replace(
+    SEGMENT,
+    (whole, kept: string | undefined, math: string | undefined, prose: string | undefined) =>
+      math !== undefined
+        ? `$${math
+            .replace(CHEM, (_chem, path: string) => `{\\text{⟦${CHEM_TOKEN}${path}⟧}}`)
+            .replace(PLACEHOLDER, (_placeholder, path: string) => `{\\text{⟦${path}⟧}}`)}$`
+        : (kept ?? prose ?? whole).replace(PLACEHOLDER, (_placeholder, path: string) => `⟦${path}⟧`),
   );
 }
 
 /** The formulas of a template ($…$), as written. */
 const formulasIn = (text: string): string[] =>
-  [...text.matchAll(SEGMENT)].flatMap((match) => (match[1] === undefined ? [] : [match[1]]));
+  [...text.matchAll(SEGMENT)].flatMap((match) => (match[2] === undefined ? [] : [match[2]]));
 
 /** The placeholders that are the whole argument of a \ce in a formula of a template (\ce{{{e.gl}}}), by their path. */
 export function chemPlaceholdersIn(text: string): string[] {
@@ -175,8 +180,8 @@ export function placeholderProblems(text: string, known: ReadonlySet<string>): s
     );
   }
   for (const match of text.matchAll(SEGMENT)) {
-    if (match[2] === undefined) continue;
-    for (const one of match[2].matchAll(ONE_BRACE)) {
+    if (match[3] === undefined) continue;
+    for (const one of match[3].matchAll(ONE_BRACE)) {
       const root = (one[1] ?? "").split(".")[0] ?? "";
       if (known.has(root)) {
         problems.push(`{${one[1]}} has one pair of braces; a placeholder is written with two: {{${one[1]}}}`);

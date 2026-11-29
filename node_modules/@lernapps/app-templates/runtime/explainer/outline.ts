@@ -62,6 +62,8 @@ export interface ComponentOutline {
   exercise: boolean;
   /** Whether it keeps its nojs text, folded as a text description, once it runs. */
   caption: boolean;
+  /** The vetted engine it uses (dec-vetted-engine): an SQL exercise's examples are queries, which a learner types. */
+  engine?: "sql";
   /** For an exercise component: its block's first accepted and first rejected example, for "Prüfen". */
   examples?: { accepted?: ComponentExample; rejected?: ComponentExample };
 }
@@ -241,6 +243,7 @@ function walk(
           nojs: plainText(renderMarkdown(nojs, (href) => href)),
           exercise: use?.component.exercise ?? false,
           caption: use?.component.caption ?? false,
+          ...(use?.component.engine === undefined ? {} : { engine: use.component.engine }),
           ...(use?.component.exercise && block.examples !== undefined
             ? {
                 examples: {

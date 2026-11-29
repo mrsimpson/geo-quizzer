@@ -45,6 +45,7 @@ import {
   type Sfc,
 } from "../../shared/vue-code.ts";
 import { CONTRACT } from "./exercise.ts";
+import { usesSql } from "../engines/detect.ts";
 
 type TypeResolveContext = Parameters<Sfc["resolveTypeElements"]>[0];
 
@@ -73,8 +74,16 @@ function exported(program: Program): Set<string> {
     const declaration = statement.declaration;
     if (declaration?.type === "FunctionDeclaration" && declaration.id) names.add(declaration.id.name);
     if (declaration?.type === "VariableDeclaration") {
-      for (const variable of declaration.declarations)
+      for (const variable of declaration.declarations) {
         if (variable.id.type === "Identifier") names.add(variable.id.name);
+        // export const { generate, check } = sqlExercise(): each name taken out of the object
+        if (variable.id.type === "ObjectPattern") {
+          for (const property of variable.id.properties) {
+            if (property.type === "ObjectProperty" && property.value.type === "Identifier")
+              names.add(property.value.name);
+          }
+        }
+      }
     }
     for (const specifier of statement.specifiers) {
       if (specifier.type === "ExportSpecifier" && specifier.exported.type === "Identifier") {
@@ -362,6 +371,21 @@ export function readComponents(root: string): {
     const blockProps: Record<string, Field> = { ...props.props };
     // whether the explainer tells it that the answer it has is checked
     const checked = exercise && blockProps["checked"] !== undefined;
+    // the page's language, which the explainer gives a component that declares lang: string
+    const lang = blockProps["lang"] !== undefined;
+    if (lang) {
+      const declared = blockProps["lang"];
+      delete blockProps["lang"];
+      if (declared?.type.kind !== "string" || declared.optional) {
+        problems.push(
+          line(
+            file,
+            undefined,
+            `its prop lang is no string; the explainer gives a component that declares lang: string the language of the page (de, en, …), so declare lang: string`,
+          ),
+        );
+      }
+    }
     if (exercise) {
       const flag = blockProps["checked"];
       delete blockProps["checked"];
@@ -413,6 +437,11 @@ export function readComponents(root: string): {
       }
     }
     if (problems.length > before) continue;
+    // the vetted engine its code uses, by its import (dec-vetted-engine)
+    const sql = usesSql([
+      readFileSync(path, "utf8"),
+      ...(logic !== undefined && existsSync(logic) ? [readFileSync(logic, "utf8")] : []),
+    ]);
     components.set(component, {
       name: component,
       file,
@@ -421,6 +450,8 @@ export function readComponents(root: string): {
       exercise,
       checked,
       caption,
+      ...(lang ? { lang } : {}),
+      ...(sql ? { engine: "sql" as const } : {}),
       ...(logic === undefined ? {} : { logic }),
     });
   }
