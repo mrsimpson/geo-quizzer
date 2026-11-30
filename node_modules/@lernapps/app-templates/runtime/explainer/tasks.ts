@@ -93,6 +93,12 @@ export const SHOWN_EVENT = "explainer-shown";
 
 /** The event an exercise component sends on its element when the learner looks its solution up ("Lösung zeigen"). */
 export const REVEALED_EVENT = "explainer-revealed";
+/**
+ * An exercise component cannot run in this browser (the SQL engine without WebAssembly): detail.message says so in the
+ * page's language. The islands then show it in place of the feedback, switch "Prüfen" off and offer "Lösung zeigen",
+ * so that the learner still gets to the solution.
+ */
+export const UNAVAILABLE_EVENT = "explainer-component-unavailable";
 
 /**
  * The events between a self-assessment (assessment-client.ts) and the islands (islands.ts): the self-assessment put

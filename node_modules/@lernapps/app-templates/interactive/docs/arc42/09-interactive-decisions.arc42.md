@@ -151,5 +151,30 @@ addresses: qg-privacy
 :::
 ```
 
+## The Routes as Tabs, a List Beside the App or a Menu
+
+The app page listed every route as one line of small links above the app. With 47 routes (lernapps/coding) that line
+pushed the app far down, at 360 px most of all; its links were about 20 px high; there was no skip link; and titles
+were hyphenated (#256). Now up to five routes are tabs. More are a list "Aufgaben (n)", by `groups` if the app has
+them: beside the app from 1024 px, else a menu, folded until opened. `navigation: none` leaves the list out, for an
+app with its own overview. A skip link leads to the app without changing the address, which holds the route. Each
+link of the frame is at least 44 × 44 px (WCAG 2.5.5), and titles break between words only. The anchors of the routes,
+which a topic of the catalog entry links (`app/#<id>`), are empty marks at the top of the page: on an entry of the list
+the browser scrolled into the menu to find them.
+Rejected: a bar with previous, next and the position (a draft for #256; it took room above the app on every width);
+the list always beside the app (an app's own work area, such as an editor, loses its width); `sections` as the groups
+(they are text sections of the start page). Not in this decision: places within a route (`#<route>/<anchor>`) and an
+app's own buttons in the heading line.
+
+```arc42
+:::decision
+id: dec-interactive-navigation
+title: The routes as tabs, a list beside the app or a folded menu; navigation none for an app's own overview
+status: accepted
+date: 2026-11-30
+addresses: qg-accessibility, qg-understandable
+:::
+```
+
 <!-- app: begin -->
 <!-- app: end -->

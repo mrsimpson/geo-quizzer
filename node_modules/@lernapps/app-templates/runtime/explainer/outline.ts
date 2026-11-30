@@ -64,6 +64,8 @@ export interface ComponentOutline {
   caption: boolean;
   /** The vetted engine it uses (dec-vetted-engine): an SQL exercise's examples are queries, which a learner types. */
   engine?: "sql";
+  /** The building block of this runtime it uses (dec-spreadsheet), which its end-to-end tests check. */
+  block?: "spreadsheet";
   /** For an exercise component: its block's first accepted and first rejected example, for "Prüfen". */
   examples?: { accepted?: ComponentExample; rejected?: ComponentExample };
 }
@@ -244,6 +246,7 @@ function walk(
           exercise: use?.component.exercise ?? false,
           caption: use?.component.caption ?? false,
           ...(use?.component.engine === undefined ? {} : { engine: use.component.engine }),
+          ...(use?.component.block === undefined ? {} : { block: use.component.block }),
           ...(use?.component.exercise && block.examples !== undefined
             ? {
                 examples: {

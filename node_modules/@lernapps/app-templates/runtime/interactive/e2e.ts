@@ -7,8 +7,13 @@
 // What they expect comes from src/app.yaml and src/playthroughs/ (load.ts), not from the rendered pages. Without
 // JavaScript, in every language: the start page shows the title, what the app does, the note that the app needs
 // JavaScript, the link into the app, a link to each route, how to play, each competency and each background section,
-// and loads no script; the app page shows the title, the note with a link back to the start page, and an element
-// with each route's id; each page has its language, its alternates, a language switch and the archetype marker. With
+// and loads no script; the app page shows the title, the note with a link back to the start page, an element with
+// each route's id and, unless navigation: none, a link to each route; each page has its language, its alternates, a
+// language switch and the archetype marker. The frame of the app page (dec-interactive-navigation): the first Tab
+// reaches the skip link, which leads to the app and keeps the address; each link of the frame is at least 44 × 44 px,
+// and the h1 fits without hyphens; the routes are none with navigation: none, up to five tabs, more a list beside the
+// app from 1024 px, else a folded menu that names their number and the current route and closes once one is chosen;
+// in light and dark mode the current route reads with 4.5:1. With
 // JavaScript, in German: the app page mounts the app without a console error, and every playthrough plays at its
 // address (app/?seed=<seed>&<params>#<route>), starts the same after a new route and back in an app with routes (the
 // same seed and params) and in each other language through the language switch, which keeps the address; on the
@@ -24,7 +29,7 @@ import { languageRoot } from "../shared/pages.ts";
 import { addressOf, CLOCK_PROPERTY, doingText, inputsOf, mismatch, STATE_PROPERTY } from "./contract.ts";
 import { loadInteractive } from "./load.ts";
 import { message } from "./messages.ts";
-import { APP_PAGE } from "./render.ts";
+import { APP_PAGE, TABS } from "./render.ts";
 
 /** The page's language, its alternates and a switch to each other language, the archetype marker. */
 async function expectFrame(page: Page, lang: string, languages: readonly string[]): Promise<void> {
@@ -38,6 +43,19 @@ async function expectFrame(page: Page, lang: string, languages: readonly string[
     const response = await page.request.get(await link.evaluate((a) => (a as HTMLAnchorElement).href));
     expect(response.status(), `the switch to ${other}`).toBe(200);
   }
+}
+
+/** The contrast ratio (WCAG 2.1) of two computed `rgb(…)` colours. */
+function contrastOf(foreground: string, background: string): number {
+  const luminance = (colour: string) => {
+    const [red = 0, green = 0, blue = 0] = (colour.match(/[\d.]+/g) ?? []).slice(0, 3).map((value) => {
+      const channel = Number(value) / 255;
+      return channel <= 0.03928 ? channel / 12.92 : ((channel + 0.055) / 1.055) ** 2.4;
+    });
+    return 0.2126 * red + 0.7152 * green + 0.0722 * blue;
+  };
+  const [light = 0, dark = 0] = [luminance(foreground), luminance(background)].sort((a, b) => b - a);
+  return (light + 0.05) / (dark + 0.05);
 }
 
 /** Collects the page's console errors and uncaught exceptions. */
@@ -138,12 +156,126 @@ export function interactiveTests(root = "."): void {
           const back = await note.locator("a").evaluate((a) => (a as HTMLAnchorElement).href);
           expect(back, "the note links the start page").toBe(new URL("../", page.url()).href);
           for (const route of routes) {
-            await expect(main.locator(`[id="${route.id}"]`), `the anchor of the route ${route.id}`).toHaveText(
-              text(route.title),
-            );
+            await expect(page.locator(`[id="${route.id}"]`), `the anchor of the route ${route.id}`).toBeAttached();
+            const link = main.locator(`.interactive-routes a[data-route="${route.id}"]`);
+            if (app.navigation === "none") await expect(link, "navigation: none lists no route").toHaveCount(0);
+            else await expect(link, `the link of the route ${route.id}`).toHaveText(text(route.title));
           }
         });
       }
+    });
+
+    // the frame of the app page (dec-interactive-navigation), at the preset's widths (desktop and 360 px)
+    test.describe("the frame of the app page", () => {
+      const second = routes[1]?.id ?? routes[0]?.id;
+      const address = `./${APP_PAGE}${second === undefined ? "" : `#${second}`}`;
+
+      test(`${APP_PAGE}: the first Tab reaches the skip link, which leads to the app and keeps the address`, async ({
+        page,
+      }) => {
+        await page.goto(address);
+        await expect(page.locator(".interactive-app")).toHaveAttribute("data-mounted", "");
+        const before = page.url();
+        await page.keyboard.press("Tab");
+        const skip = page.locator(".page-skip");
+        await expect(skip, "the skip link has the focus").toBeFocused();
+        await expect(skip).toBeInViewport();
+        await expect(skip).toHaveText(message(app.languages[0] ?? "de", "skip"));
+        await page.keyboard.press("Enter");
+        await expect(page.locator(".interactive-app"), "the app has the focus").toBeFocused();
+        expect(page.url(), "the address, and so the route, stays").toBe(before);
+      });
+
+      test(`${APP_PAGE}: every link of the frame is at least 44 × 44 px, and the h1 fits without hyphens`, async ({
+        page,
+      }) => {
+        await page.goto(address);
+        await expect(page.locator(".interactive-app")).toHaveAttribute("data-mounted", "");
+        const summary = page.locator(".interactive-route-menu > summary");
+        if ((await summary.isVisible()) && !(await page.locator(".interactive-route-panel").isVisible())) {
+          await summary.click();
+        }
+        const targets = page.locator(
+          ".page-languages a, .interactive-howto-link, .interactive-routes a, .interactive-route-menu > summary",
+        );
+        for (const target of await targets.all()) {
+          if (!(await target.isVisible())) continue;
+          const box = await target.boundingBox();
+          const name = (await target.textContent())?.trim();
+          expect(box?.height, `the height of "${name}"`).toBeGreaterThanOrEqual(44);
+          expect(box?.width, `the width of "${name}"`).toBeGreaterThanOrEqual(44);
+        }
+        const h1 = page.locator("main h1");
+        await expect(h1).toHaveCSS("hyphens", "manual");
+        expect(
+          await h1.evaluate((element) => element.scrollWidth - element.clientWidth),
+          "the h1 fits its width",
+        ).toBeLessThanOrEqual(0);
+      });
+
+      test(`${APP_PAGE}: the routes as the app has them: none, tabs, or a list beside the app or in a menu`, async ({
+        page,
+      }) => {
+        await page.goto(address);
+        await expect(page.locator(".interactive-app")).toHaveAttribute("data-mounted", "");
+        const links = page.locator(".interactive-routes a[data-route]");
+        if (app.navigation === "none" || routes.length === 0) {
+          await expect(page.locator(".interactive-routes"), "no list of the routes").toHaveCount(0);
+          return;
+        }
+        const current = page.locator(`.interactive-routes a[data-route="${second}"]`);
+        if (routes.length <= TABS) {
+          await expect(page.locator(".interactive-route-tabs a"), "the routes as tabs").toHaveCount(routes.length);
+          for (const link of await links.all()) await expect(link).toBeVisible();
+          await expect(current).toHaveAttribute("aria-current", "page");
+          return;
+        }
+        const wide = (page.viewportSize()?.width ?? 0) >= 1024;
+        const summary = page.locator(".interactive-route-menu > summary");
+        if (wide) {
+          // beside the app, open without a click
+          for (const link of await links.all()) await expect(link).toBeVisible();
+          await expect(current).toHaveAttribute("aria-current", "page");
+          return;
+        }
+        // a folded menu that names the number of routes and the current one
+        await expect(summary).toContainText(String(routes.length));
+        await expect(summary.locator(".interactive-route-current")).toHaveText((await current.textContent()) ?? "");
+        await expect(links.first(), "folded").toBeHidden();
+        await summary.click();
+        for (const link of await links.all()) await expect(link).toBeVisible();
+        await expect(current).toHaveAttribute("aria-current", "page");
+        const first = routes[0]!.id;
+        await page.locator(`.interactive-routes a[data-route="${first}"]`).click();
+        await expect(page).toHaveURL(new RegExp(`#${first}$`));
+        await expect(links.first(), "the menu closes once a route is chosen").toBeHidden();
+      });
+
+      for (const colorScheme of ["light", "dark"] as const)
+        test(`${APP_PAGE}: in ${colorScheme} mode the current route reads with 4.5:1 against its background`, async ({
+          page,
+        }) => {
+          test.skip(app.navigation === "none" || routes.length === 0, "the app lists no routes");
+          await page.emulateMedia({ colorScheme });
+          await page.goto(address);
+          await expect(page.locator(".interactive-app")).toHaveAttribute("data-mounted", "");
+          const summary = page.locator(".interactive-route-menu > summary");
+          if ((await summary.isVisible()) && !(await page.locator(".interactive-route-panel").isVisible())) {
+            await summary.click();
+          }
+          const current = page.locator('.interactive-routes a[aria-current="page"]');
+          await expect(current).toBeVisible();
+          const [foreground, background] = await current.evaluate((element) => {
+            let behind: Element | null = element;
+            let fill = "rgba(0, 0, 0, 0)";
+            while (behind !== null && /rgba\(\d+, \d+, \d+, 0\)|transparent/.test(fill)) {
+              fill = getComputedStyle(behind).backgroundColor;
+              behind = behind.parentElement;
+            }
+            return [getComputedStyle(element).color, fill];
+          });
+          expect(contrastOf(foreground!, background!), `${foreground} on ${background}`).toBeGreaterThanOrEqual(4.5);
+        });
     });
 
     test.describe("with JavaScript", () => {

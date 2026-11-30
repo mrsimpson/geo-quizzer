@@ -175,20 +175,22 @@ export function propsProblems(props: unknown, component: ComponentInfo): PropPro
 
 /**
  * The paths of the texts in `value`, a `type`: each string prop, whose languages the build checks; `verbatim` when it
- * is in a field whose doc comment says @verbatim, a text the same in every language (an id), checked as a name.
+ * is in a field whose doc comment says @verbatim, a text the same in every language (an id), checked as a name;
+ * `code` when it says @code <language>, source code, checked only for its length.
  */
 export function textPaths(
   value: unknown,
   type: PropType,
   path: readonly (string | number)[] = [],
   verbatim = false,
-): { path: (string | number)[]; verbatim: boolean }[] {
+  code = false,
+): { path: (string | number)[]; verbatim: boolean; code: boolean }[] {
   switch (type.kind) {
     case "string":
-      return [{ path: [...path], verbatim }];
+      return [{ path: [...path], verbatim, code }];
     case "array":
       return Array.isArray(value)
-        ? value.flatMap((item, index) => textPaths(item, type.of, [...path, index], verbatim))
+        ? value.flatMap((item, index) => textPaths(item, type.of, [...path, index], verbatim, code))
         : [];
     case "object":
       return typeof value === "object" && value !== null
@@ -199,13 +201,14 @@ export function textPaths(
                   field.type,
                   [...path, key],
                   verbatim || field.verbatim === true,
+                  code || field.code !== undefined,
                 )
               : [],
           )
         : [];
     case "union": {
       const member = type.of.find((candidate) => matches(value, candidate));
-      return member === undefined ? [] : textPaths(value, member, path, verbatim);
+      return member === undefined ? [] : textPaths(value, member, path, verbatim, code);
     }
     default:
       return [];

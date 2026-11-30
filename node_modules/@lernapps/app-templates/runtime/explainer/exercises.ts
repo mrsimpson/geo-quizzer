@@ -5,6 +5,7 @@
 // three worked tasks, the task numbers 1 to 3 (taskSeeds), each with its task number and a <details> "Lösung" (with JavaScript they show
 // once the live task is solved). Each exercise carries the data its live part
 // needs in the browser (explainer.ts): the question, or the exercise with its templates and data files.
+import { literalText } from "../shared/text/pieces.ts";
 import { mixed, questionIn, rightEntries, type Question } from "../shared/questions/question.ts";
 import { renderMaterial, type AudioRef, type MaterialContext } from "../shared/blocks/index.ts";
 import { materialIn } from "../shared/blocks/block.ts";
@@ -747,7 +748,8 @@ function workedEntries(question: Question, lang: string): string {
       return `<p>${plain(quiz.orderHint)}</p>${list(mixed(question.items.length, question.id).map((index) => question.items[index] ?? ""))}`;
     case "matching": {
       const rights = rightEntries(question);
-      const choices = mixed(rights.length, question.id).map((index) => rights[index] ?? "");
+      // the right entries as the choices of the page show them: text, never formulas
+      const choices = mixed(rights.length, question.id).map((index) => literalText(rights[index] ?? ""));
       return `<p>${plain(quiz.matchHint)}</p>${list(question.pairs.map((pair) => pair.left))}<p>${plain(message(lang, "workedChoices", { choices: choices.join(", ") }))}</p>`;
     }
     default:

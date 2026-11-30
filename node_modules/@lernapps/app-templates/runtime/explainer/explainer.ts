@@ -1112,7 +1112,7 @@ function startStepper(root: Document): void {
     allButton.setAttribute("aria-pressed", String(showAll));
     allButton.textContent = message(lang, showAll ? "stepperOne" : "stepperAll");
     sections.forEach((section, index) => {
-      section.hidden = !showAll && index !== active;
+      section.toggleAttribute("data-step-hidden", !showAll && index !== active);
     });
     stepButtons.forEach((button, index) => {
       if (!showAll && index === active) button.setAttribute("aria-current", "step");

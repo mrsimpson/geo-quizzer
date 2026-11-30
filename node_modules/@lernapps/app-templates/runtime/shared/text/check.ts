@@ -7,7 +7,10 @@ import { formulaProblem } from "./formula.ts";
 import { htmlTag, inspect } from "./markdown.ts";
 
 /** What a text is: a plain text, restricted Markdown, a formula, a name (a person, a work), the source of a credit. */
-export type TextKind = "plain" | "markdown" | "latex" | "name" | "credit";
+export type TextKind = "plain" | "markdown" | "latex" | "name" | "credit" | "code";
+
+/** The longest source code a prop may hold (@code), in characters: a page shows it whole. */
+export const CODE_LENGTH = 10_000;
 
 /** A URL as the source of a credit: the same in every language. */
 export const isUrl = (text: string): boolean => /^https?:\/\/\S+$/.test(text);
@@ -37,11 +40,25 @@ export function checkText(
   const findings: TextFinding[] = [];
   const links: TextLink[] = [];
   const neutral =
-    kind === "latex" || kind === "name" || (kind === "credit" && typeof value === "string" && isUrl(value));
+    kind === "latex" ||
+    kind === "name" ||
+    kind === "code" ||
+    (kind === "credit" && typeof value === "string" && isUrl(value));
   const { texts, problems } = textLanguages(value, languages, neutral, declaredIn);
   for (const problem of problems) findings.push({ path: [], lang: problem.lang, message: problem.message });
   for (const { lang, text, keyed } of texts) {
     const at = keyed ? [lang] : [];
+    if (kind === "code") {
+      // source code, which a component shows as text: any characters, HTML included; only not endless
+      if (text.length > CODE_LENGTH) {
+        findings.push({
+          path: at,
+          ...(keyed ? { lang } : {}),
+          message: `the code has ${text.length} characters, more than ${CODE_LENGTH}; show a shorter excerpt`,
+        });
+      }
+      continue;
+    }
     if (kind === "latex") {
       const problem = formulaProblem(text);
       if (problem !== undefined) findings.push({ path: at, ...(keyed ? { lang } : {}), message: problem });
