@@ -10,5 +10,7 @@
   "toStart": "Zur Startseite",
   "footer": "Eine interaktive App auf lernapps.net",
   "imprint": "Impressum",
-  "privacy": "Datenschutz"
+  "privacy": "Datenschutz",
+  "skip": "Zum Inhalt springen",
+  "tasks": "Aufgaben ({count})"
 }

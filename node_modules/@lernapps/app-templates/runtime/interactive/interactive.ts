@@ -20,7 +20,9 @@
 // address starts the core again with it, with the same seed and parameters. The links of the language switch get the
 // search and the hash of the address (languageHref), so that the other language opens the same round. It mounts the app's root component into the page with the props state (the
 // core's state) and lang (the page's language), and steps every input the component emits as input (an action of a
-// button or a tap, or a key it stands for). The start page loads no script; the build removes it there.
+// button or a tap, or a key it stands for). It marks the route of the address in the list of the routes, keeps that
+// list's menu open on a wide screen and closes it on a narrow one when a route is chosen, and follows the skip link to
+// the app without changing the address. The start page loads no script; the build removes it there.
 import { createApp, h, shallowRef, type Component } from "vue";
 import {
   CLOCK_PROPERTY,
@@ -44,6 +46,9 @@ export {
   type Playthrough,
   type PlaythroughStep,
 } from "./contract.ts";
+
+/** The width from which the list of the routes stands beside the app (interactive.css). */
+const WIDE = "(min-width: 64rem)";
 
 /** Where a key belongs to the page's own controls, not to the app. */
 const CONTROLS = "a[href], button, input, select, textarea, summary, [contenteditable]";
@@ -81,12 +86,30 @@ export function startInteractive<S>(core: Core<S>, root: Component, options: Int
     Object.assign(host, { [STATE_PROPERTY]: next });
   };
   set(state.value);
+  // the list of the routes (dec-interactive-navigation): beside the app on a wide screen, where its menu stays open, a
+  // folded menu on a narrow one, which closes once a route is chosen; its summary names the route
+  const menu = document.querySelector<HTMLDetailsElement>(".interactive-route-menu");
+  const wide = matchMedia(WIDE);
   const markRoute = (): void => {
-    for (const link of document.querySelectorAll<HTMLAnchorElement>(".interactive-routes a")) {
-      if (link.hash === `#${route}`) link.setAttribute("aria-current", "true");
-      else link.removeAttribute("aria-current");
+    for (const link of document.querySelectorAll<HTMLAnchorElement>(".interactive-routes a[data-route]")) {
+      if (link.dataset["route"] === route) {
+        link.setAttribute("aria-current", "page");
+        const current = document.querySelector(".interactive-route-current");
+        if (current !== null) current.textContent = link.textContent;
+      } else link.removeAttribute("aria-current");
+    }
+    if (menu !== null) {
+      menu.open = wide.matches;
+      // beside the app the summary is the list's heading, not a control
+      menu.querySelector("summary")?.setAttribute("tabindex", wide.matches ? "-1" : "0");
     }
   };
+  wide.addEventListener("change", markRoute);
+  // the skip link goes to the app and leaves the address alone: its hash is the route
+  document.querySelector(".page-skip")?.addEventListener("click", (event) => {
+    event.preventDefault();
+    host.focus();
+  });
   markRoute();
   // the language switch opens the same round in the other language: the links as the build wrote them, with the
   // search and the hash of the address

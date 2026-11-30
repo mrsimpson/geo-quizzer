@@ -38,6 +38,7 @@ import {
   REVEALED_EVENT,
   SHOWN_EVENT,
   taskNumber,
+  UNAVAILABLE_EVENT,
   type AssessmentAnswer,
 } from "./tasks.ts";
 
@@ -177,7 +178,9 @@ async function hydrate(
   const feedback = element.querySelector<HTMLElement>(":scope > .question-feedback");
   const { default: component } = await load();
   if (element.dataset["exercise"] === undefined || loadLogic === undefined) {
-    createSSRApp(component, props).mount(island);
+    const app = createSSRApp(component, props);
+    app.config.idPrefix = element.dataset["island"] ?? "";
+    app.mount(island);
   } else if (element.dataset["assessment"] !== undefined) {
     assess(element, island, component, props, await loadLogic());
   } else {
@@ -234,7 +237,7 @@ async function hydrate(
       if (solve) solve.hidden = !wrong;
     };
     const declaresChecked = element.dataset["checked"] !== undefined;
-    createSSRApp({
+    const app = createSSRApp({
       render: () =>
         h(component, {
           ...props,
@@ -243,7 +246,9 @@ async function hydrate(
           ...(declaresChecked ? { checked: checked.value } : {}),
           onAnswer,
         }),
-    }).mount(island);
+    });
+    app.config.idPrefix = element.dataset["island"] ?? "";
+    app.mount(island);
     form?.addEventListener("submit", (event) => {
       event.preventDefault();
       if (checked.value) return;
@@ -294,6 +299,20 @@ async function hydrate(
     };
     show();
     if (controls) controls.hidden = false;
+    // the component cannot run here: what it says, no "Prüfen", and the solution on "Lösung zeigen"
+    element.addEventListener(UNAVAILABLE_EVENT, (event) => {
+      const message = textOf((event as CustomEvent<{ message?: unknown }>).detail?.message);
+      if (feedback && message !== undefined) {
+        feedback.className = "question-feedback";
+        feedback.textContent = message;
+      }
+      checked.value = true;
+      if (check) {
+        check.disabled = true;
+        check.hidden = true;
+      }
+      if (solve && solution?.hidden !== false) solve.hidden = false;
+    });
     solve?.addEventListener("click", () => {
       reveal(true);
       solution?.focus();

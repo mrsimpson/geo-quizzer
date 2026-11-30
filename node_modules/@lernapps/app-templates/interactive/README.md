@@ -31,6 +31,22 @@ it is and works without JavaScript.
   `src/playthroughs/` ([schema](../runtime/interactive/playthrough.v1.schema.json)), and its part of the
   architecture in `docs/arc42/`.
 
+## The routes on the app page
+
+The app page lists the routes of `src/app.yaml` above the app:
+
+- Up to five routes are tabs.
+- More routes are a list, "Aufgaben (n)". From 1024 px it stands beside the app. On a narrower screen it is a menu,
+  folded until the learner opens it, and it closes once a route is chosen.
+- `groups` and a route's `group` sort the list into groups, such as chapters or levels. Routes without a group come
+  first.
+- `navigation: none` leaves the list out. Use it for an app with its own overview of its routes, such as a learning
+  path. The start page still links every route, and `app/#<route>` still opens one.
+
+The app page has a skip link "Zum Inhalt springen". It is the first stop of the Tab key and leads to the app without
+changing the address. Every link of the frame is at least 44 × 44 px, and titles are not hyphenated: the
+h1 gets smaller on a narrow screen instead, so an app needs no `hyphens` rule of its own.
+
 ## Parameters of the address
 
 The runtime starts the core with `start(seed, route, params)`. `params` holds every search parameter of the address

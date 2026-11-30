@@ -69,6 +69,7 @@ flowchart TB
         bb-e2e["End-to-end tests"]
         bb-runtime-texts["Runtime texts"]
         bb-sql-engine["SQL engine"]
+        bb-spreadsheet["Spreadsheet"]
     end
     bb-explainer-content["Content"]
     bb-explainer-data["Data files"]
@@ -297,6 +298,24 @@ title: SQL engine
 parent: bb-archetype-runtime
 path: runtime/explainer/engines
 technology: DuckDB-WASM, Vue
+requires: if-vue-component
+:::
+```
+
+### Spreadsheet
+
+Built. Only in an app whose components use it: formulas in a spreadsheet, a sheet to try out, an exercise in which the
+learner writes a formula, and a data-flow view, for the app's thin components to wrap (`dec-spreadsheet`). Its
+parser and evaluator need no library; its exercise logic checks a formula by what it works out in the sheet shown and
+in hidden sheets. The build reports its size against its budget of 20 kB.
+
+```arc42
+:::building-block
+id: bb-spreadsheet
+title: Spreadsheet
+parent: bb-archetype-runtime
+path: runtime/explainer/components
+technology: TypeScript, Vue
 requires: if-vue-component
 :::
 ```

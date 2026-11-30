@@ -2,18 +2,22 @@
 // root, every other language below /<language>/):
 // - the start page (index.html): what the app does, a link into the app, its routes, how to play, what a learner
 //   learns, and the background sections; complete static HTML, with a <noscript> note that the app needs JavaScript;
-// - the app page (app/index.html): the heading line (the title, and the hidden slot that the app's title component is
-//   mounted into, interactive.ts), a <noscript> note, the routes as links to their anchors (#<id>, each the
-//   id of its list item, so that a topic app/#<id> of the catalog entry finds it), and the element the app's root
-//   component is mounted into (interactive.ts).
+// - the app page (app/index.html): the anchor of each route (#<id>, an empty mark at the top, so that a topic app/#<id>
+//   of the catalog entry finds it), a skip link to the app, the heading line (the title, the hidden slot that the
+//   app's title component is mounted into, interactive.ts, and "So geht's"), a <noscript> note, the routes
+//   (dec-interactive-navigation: none with navigation: none, up to five as tabs, more as a list by group beside the
+//   app or a folded menu "Aufgaben (n)"), and the element the app's root component is mounted into (interactive.ts).
 // Each page has its language, its alternates, the archetype marker, and the footer with imprint and privacy notice. The
 // header holds the language switch of plain links and nothing else (no link with the app's name: the title is the h1,
 // and the way back to the catalog is the platform's); an app with one language has no header. The end-to-end tests rely on the classes and ids written here.
 import { inLanguage, type Text } from "../shared/languages.ts";
 import { alternateLinks, languageRoot, pageFooter, pageHeader, relative } from "../shared/pages.ts";
 import { plain, renderMarkdown } from "../shared/text/markdown.ts";
-import type { App } from "./load.ts";
+import type { App, Route } from "./load.ts";
 import { message, type Messages } from "./messages.ts";
+
+/** The most routes the app page shows as tabs; more are a list beside the app or a menu. */
+export const TABS = 5;
 
 /** The address of the app page, from a language tree's root. */
 export const APP_PAGE = "app/";
@@ -98,22 +102,48 @@ export function renderPage(app: App, page: Page): RenderedPage {
       .filter((part) => part !== "")
       .join("\n");
   } else {
-    const nav =
-      routes.length === 0
-        ? ""
-        : `<nav class="interactive-routes" aria-label="${t("routes")}"><ul>${routes
-            .map((route) => `<li id="${route.id}"><a href="#${route.id}">${text(route.title)}</a></li>`)
-            .join("")}</ul></nav>`;
+    // the routes (dec-interactive-navigation): none with navigation: none; up to TABS as tabs; more as a list by
+    // group, beside the app on a wide screen and a folded menu on a narrow one (the client module opens it there)
+    const many = routes.length > TABS;
+    const routeLink = (route: Route) =>
+      `<li><a href="#${route.id}" data-route="${route.id}">${text(route.title)}</a></li>`;
+    const groups = app.groups ?? [];
+    const lists = [
+      { title: undefined as Text | undefined, routes: routes.filter((route) => route.group === undefined) },
+      ...groups.map((group) => ({ title: group.title, routes: routes.filter((route) => route.group === group.id) })),
+    ]
+      .filter((group) => group.routes.length > 0)
+      .map(
+        (group) =>
+          `${group.title === undefined ? "" : `<h2 class="interactive-route-group">${text(group.title)}</h2>`}<ol>${group.routes.map(routeLink).join("")}</ol>`,
+      )
+      .join("");
+    const tasks = plain(message(lang, "tasks").replace("{count}", String(routes.length)));
+    let nav = "";
+    if (routes.length > 0 && app.navigation !== "none") {
+      nav = many
+        ? `<details class="interactive-route-menu"><summary><span>${tasks}</span><span class="interactive-route-current">${text(routes[0]!.title)}</span></summary><nav class="interactive-routes interactive-route-panel" aria-label="${tasks}">${lists}</nav></details>`
+        : `<nav class="interactive-routes interactive-route-tabs" aria-label="${t("routes")}"><ul>${routes.map(routeLink).join("")}</ul></nav>`;
+    }
+    const host = `<div class="interactive-app" id="app-inhalt" tabindex="-1" data-routes="${plain(JSON.stringify(routeIds(app)))}"></div>`;
     main = [
       `<div class="interactive-title"><h1>${title}</h1><div class="interactive-title-slot" hidden></div><a class="interactive-howto-link" href="${to("")}">${t("howto")}</a></div>`,
       `<noscript><p class="interactive-noscript">${t("noscriptApp")} <a href="${to("")}">${t("toStart")}</a></p></noscript>`,
-      nav,
-      `<div class="interactive-app" data-routes="${plain(JSON.stringify(routeIds(app)))}"></div>`,
+      nav !== "" && many ? `<div class="interactive-layout">${nav}${host}</div>` : `${nav}${host}`,
     ]
       .filter((part) => part !== "")
       .join("\n");
   }
-  const body = [header, `<main class="interactive" id="inhalt">`, main, `</main>`, footer]
+  // on the app page: the anchors of the routes (app/#<id>, a topic of the catalog entry) as empty marks at the top,
+  // before the skip link, so that the browser scrolls to none of them and the first Tab reaches the skip link; and the
+  // skip link to the app, which the client module follows without changing the address (the hash is the route)
+  const appPage = page.kind === "app";
+  const anchors =
+    appPage && routes.length > 0
+      ? `<span class="interactive-route-anchors" aria-hidden="true">${routes.map((route) => `<span id="${route.id}"></span>`).join("")}</span>`
+      : "";
+  const skip = appPage ? `<a class="page-skip" href="#app-inhalt">${t("skip")}</a>` : "";
+  const body = [anchors, skip, header, `<main class="interactive" id="inhalt">`, main, `</main>`, footer]
     .filter((part) => part !== "")
     .join("\n");
   const head = [

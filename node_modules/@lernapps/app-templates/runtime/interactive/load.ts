@@ -25,6 +25,14 @@ export interface Route {
   id: string;
   title: Text;
   description?: Text;
+  /** The id of its group in `groups`. */
+  group?: string;
+}
+
+/** A group of routes: a chapter or a level. */
+export interface Group {
+  id: string;
+  title: Text;
 }
 
 export interface Section {
@@ -41,6 +49,10 @@ export interface App {
   competencies: readonly Text[];
   languages: readonly string[];
   routes?: readonly Route[];
+  /** The groups of the routes, in the order the app page lists them. */
+  groups?: readonly Group[];
+  /** Whether the app page lists the routes: bar (the default) or none. */
+  navigation?: "bar" | "none";
   sections?: readonly Section[];
 }
 
@@ -123,7 +135,27 @@ export function check(root: string): { interactive?: Interactive; problems: stri
     texts.check(appYaml, ["sections", index, "title"], "plain");
     texts.check(appYaml, ["sections", index, "text"], "markdown");
   });
+  (app.groups ?? []).forEach((_, index) => texts.check(appYaml, ["groups", index, "title"], "plain"));
   uniqueIds(appYaml, "routes", app.routes ?? [], problems);
+  uniqueIds(appYaml, "groups", app.groups ?? [], problems);
+  // a route's group is one of groups, and each group has a route
+  const groupIds = (app.groups ?? []).map((group) => group.id);
+  (app.routes ?? []).forEach((route, index) => {
+    if (route.group !== undefined && !groupIds.includes(route.group)) {
+      problems.at(
+        appYaml,
+        ["routes", index, "group"],
+        groupIds.length === 0
+          ? `${route.group}: ${APP} has no groups; add it to groups or leave group out`
+          : `${route.group} is not a group of ${APP}; use one of ${groupIds.join(", ")}`,
+      );
+    }
+  });
+  (app.groups ?? []).forEach((group, index) => {
+    if (!(app.routes ?? []).some((route) => route.group === group.id)) {
+      problems.at(appYaml, ["groups", index, "id"], `no route has group: ${group.id}; give it a route or leave it out`);
+    }
+  });
   uniqueIds(appYaml, "sections", app.sections ?? [], problems);
   // the playthroughs only of a valid app.yaml: they refer to its routes
   if (problems.lines.length > 0) return { problems: problems.lines };

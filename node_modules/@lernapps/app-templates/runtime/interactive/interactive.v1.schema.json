@@ -44,6 +44,18 @@
         "$ref": "#/$defs/route"
       }
     },
+    "groups": {
+      "description": "Optional: groups of the routes, such as chapters or levels, in the order the app page lists them. A route names its group with group: <id>; routes without a group come first.",
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "#/$defs/group"
+      }
+    },
+    "navigation": {
+      "description": "Optional: whether the app page lists the routes. bar (the default): up to 5 routes as tabs, more as a list beside the app on a wide screen and as a folded menu on a narrow one. none: no list, for an app with its own overview of its routes.",
+      "enum": ["bar", "none"]
+    },
     "sections": {
       "description": "Optional: background sections at the end of the start page, each a heading with its text; its id is its anchor.",
       "type": "array",
@@ -119,6 +131,26 @@
         },
         "description": {
           "description": "Optional: what it practises, next to its link on the start page.",
+          "$ref": "#/$defs/text"
+        },
+        "group": {
+          "description": "Optional: the id of its group in groups.",
+          "$ref": "#/$defs/id"
+        }
+      }
+    },
+    "group": {
+      "description": "A group of routes.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "title"],
+      "properties": {
+        "id": {
+          "description": "Its name, which a route gives as group.",
+          "$ref": "#/$defs/id"
+        },
+        "title": {
+          "description": "Its heading in the list of routes.",
           "$ref": "#/$defs/text"
         }
       }

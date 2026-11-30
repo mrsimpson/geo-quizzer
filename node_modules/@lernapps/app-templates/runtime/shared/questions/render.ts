@@ -13,6 +13,7 @@ import { translator } from "@lernapps/tooling/i18n";
 import de from "./messages/de.json" with { type: "json" };
 import en from "./messages/en.json" with { type: "json" };
 import { escape } from "../html.ts";
+import { literalText } from "../text/pieces.ts";
 import { localeOf, textsIn, type Language } from "../languages.ts";
 import { mixed, questionId, rightEntries, type Link, type Question } from "./question.ts";
 
@@ -104,7 +105,8 @@ function controls(question: Question, { t }: Words, format: Format, describe?: D
     case "matching": {
       const entries = rightEntries(question);
       const rights = mixed(entries.length, question.id)
-        .map((index) => `<option value="${index}">${escape(entries[index] ?? "")}</option>`)
+        // an option shows text alone: the right entries are text, never formulas (literalText)
+        .map((index) => `<option value="${index}">${escape(literalText(entries[index] ?? ""))}</option>`)
         .join("");
       return [
         `<p class="question-hint">${t("matchHint")}</p>`,
@@ -213,7 +215,7 @@ function rightAnswerText(question: Question, { t, numbers }: Words, format: Form
     case "ordering":
       return question.items.map((item, index) => `${index + 1}. ${format(item)}`).join(", ");
     case "matching":
-      return question.pairs.map((pair) => `${format(pair.left)} – ${format(pair.right)}`).join("; ");
+      return question.pairs.map((pair) => `${format(pair.left)} – ${escape(literalText(pair.right))}`).join("; ");
   }
 }
 
