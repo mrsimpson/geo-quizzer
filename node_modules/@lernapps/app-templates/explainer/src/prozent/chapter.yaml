@@ -1,7 +1,7 @@
 # yaml-language-server: $schema=../../node_modules/@lernapps/app-templates/runtime/explainer/explainer.v2.schema.json
 title: Prozent
 summary: Mit Prozenten vergleichst du Anteile, egal wie groß das Ganze ist.
-pages: [prozentwert, prozentsatz, grundwert]
+pages: [das-brauchst-du, prozentwert, prozentsatz, grundwert]
 # The chapter's self-assessment, offered on the start page (an app with one chapter): three or four tasks per page,
 # prozentwert-ueben and the exercise component prozentfeld each drawing a task of their own, the open task
 # tauschen-erklaeren answered in the learner's own words.

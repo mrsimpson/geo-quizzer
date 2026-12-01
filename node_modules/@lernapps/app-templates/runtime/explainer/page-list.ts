@@ -6,6 +6,7 @@
 // app's root as the app links it, its title as a text (a string, or by language) and, unless the strand is none, the
 // competencies it practises; a recap page names instead the competencies it repeats (recap: <subject>/<competency>
 // for one, a list of them for several), with any strand or subject. A page that comes before some of its prerequisites on purpose lists them in ahead.
+// recapSkip: true says that the app's recap pages carry a button to the next lesson page, so the catalog may lead to the first page, a recap page included.
 import { contentPages } from "./routes.ts";
 import type { Site, Text } from "./content.ts";
 
@@ -22,6 +23,8 @@ export interface PageList {
   strand?: string;
   /** The subject of a unit app; never with strand. */
   subject?: string;
+  /** The app's recap pages offer a way to the next lesson page (recapSkip in render.ts). */
+  recapSkip: true;
   pages: { path: string; title: Text; competencies?: readonly string[]; ahead?: readonly string[]; recap?: Recap }[];
 }
 
@@ -32,6 +35,7 @@ export function pageList(site: Site): PageList | undefined {
   return {
     format: 1,
     ...(strand !== undefined ? { strand } : subject !== undefined ? { subject } : {}),
+    recapSkip: true,
     pages: contentPages(site).map((page) => ({
       path: `${page.chapter}/${page.id}/`,
       title: page.title,
