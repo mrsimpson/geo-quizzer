@@ -69,6 +69,8 @@ blocks:
   `https://lernapps.net/apps/map/<subject>.json` (`recap-names-competencies`). The runtime adds the link to each
   competency on the map by itself.
 - A competency the app practises on a page of its own gets no recap page.
+- "Loslegen" skips the start page and the recap pages at the start: the app's setting, characters and material go in
+  `intro` in `src/app.yaml` (shown above the first learning page), not on a recap page (`recap-no-setting`).
 
 ## `scope`
 

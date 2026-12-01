@@ -98,7 +98,7 @@
           "$ref": "#/$defs/text"
         },
         "intro": {
-          "description": "What the app explains and for whom, under the title of the start page.",
+          "description": "What the app explains and for whom, and the setting the learner needs from the first page on (characters, material), in two to four sentences. The start page shows it under its title, and a box above the first learning page repeats it, because the catalog's Loslegen skips the start page. What the learner should already know from the learning map belongs on a recap page, not here.",
           "$ref": "#/$defs/markdown"
         },
         "languages": {
