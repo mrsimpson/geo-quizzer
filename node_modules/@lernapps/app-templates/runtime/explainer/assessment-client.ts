@@ -363,8 +363,16 @@ export function startAssessment(root: Document, ways: TutorWays): void {
     show(result, focus);
   };
 
+  const safeUrl = (relative: string, base: string): URL => {
+    try {
+      return new URL(relative, base);
+    } catch {
+      return new URL(relative, "https://app.invalid/");
+    }
+  };
+
   // the full address of every page and self-assessment, as the browser has them: the tutor builds none itself
-  const links = () => linkLines(new URL(data.root, root.location.href).href, data.chapters, data.whole, lang);
+  const links = () => linkLines(safeUrl(data.root, root.location.href).href, data.chapters, data.whole, lang);
 
   // what the prompt says of the exercises and of each content page
   const promptItems = () =>
@@ -398,7 +406,7 @@ export function startAssessment(root: Document, ways: TutorWays): void {
     row.append(back);
     tutorBox.replaceChildren(intro, row);
     back.addEventListener("click", () => {
-      const base = new URL(data.root, root.location.href);
+      const base = safeUrl(data.root, root.location.href);
       const tutor = new URL(`${data.tutor}${resultQuery(shown)}`, base).href;
       // the link of the next round: the same self-assessment, with the task numbers of this one to avoid
       const next = new URL(root.location.href);
@@ -433,7 +441,7 @@ export function startAssessment(root: Document, ways: TutorWays): void {
     label();
     go.addEventListener("click", () => {
       const href = root.location.href;
-      const base = new URL(data.root, href);
+      const base = safeUrl(data.root, href);
       // a new chat: with the learner's needs (dec-tutor-needs)
       const needs = ways.needs(data.storage);
       const tutor = new URL(`${data.tutor}${withNeeds(resultQuery(shown), needs)}`, base).href;

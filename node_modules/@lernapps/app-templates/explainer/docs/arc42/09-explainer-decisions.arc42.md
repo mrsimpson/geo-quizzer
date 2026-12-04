@@ -771,3 +771,22 @@ date: 2026-11-30
 addresses: qg-explainer-readable-without-js
 :::
 ```
+
+## One Shared Validation and Rendering Core for Build and Browser
+
+Casual users need to check and open explainer content directly in a static browser page without a local build
+environment. Rather than maintaining a separate browser validator or renderer that would drift from the build, the
+explainer exposes a browser runtime (`if-explainer-browser`) backed by the same validation and rendering core as the
+build. It produces one self-contained output usable for both isolated playback and offline use. Custom components remain
+outside this path until a dedicated sandboxed execution model exists. Rejected: a separate browser-only validator (drift
+from build rules); server-side compilation (`con-frontend-only`).
+
+```arc42
+:::decision
+id: dec-explainer-browser-runtime
+title: One shared validation and rendering core for build and browser
+status: accepted
+date: 2026-11-28
+addresses: qg-checkable, qg-understandable, qg-privacy, con-frontend-only, con-no-request-before-click
+:::
+```
