@@ -122,3 +122,17 @@ trigger: The learner starts the self-assessment offered on the start page or a c
 involves: bb-render, bb-shell, bb-self-assessment, bb-generated-exercises, bb-questions, bb-task-numbers, bb-tutor-handoff, bb-runtime-texts, bb-tooling
 :::
 ```
+
+## Validating and rendering in the browser
+
+A static host hands explainer content to the browser runtime (`if-explainer-browser`) and receives either the same
+validation findings as the build or a self-contained app ready for isolated playback and offline use.
+
+```arc42
+:::runtime-scenario
+id: scenario-explainer-browser
+title: Validating and rendering an explainer directly in the browser
+trigger: A static host submits explainer content to the browser runtime
+involves: bb-browser-runtime, bb-validation, bb-render, bb-shell, bb-explainer-content, bb-explainer-data, bb-runtime-texts
+:::
+```

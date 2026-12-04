@@ -6,7 +6,8 @@
 // A question in several languages declares them (languages, German first): each of its learner texts must then be a
 // map with each of them and no other, with the messages of the language check; so must a link's address that is a map
 // by language (a single address is the same in every language).
-import { Ajv2020, type ErrorObject } from "ajv/dist/2020.js";
+import type { ErrorObject } from "ajv/dist/2020.js";
+import { validateOne } from "./question-validator.ts";
 import { verdict } from "../examples.ts";
 import { checkMaterial, MATERIAL_DEFINITIONS, type AppChecks } from "../blocks/validate.ts";
 import { knownProperties, schemasById } from "../schema.ts";
@@ -48,14 +49,6 @@ export const QUESTION_BRANCH: Readonly<Record<string, string>> = {
   ordering: "ordering",
   matching: "matching",
 };
-
-const ajv = new Ajv2020({ allErrors: true, strict: true });
-for (const each of questionSchemas) ajv.addSchema(each);
-const validateOne = (() => {
-  const validate = ajv.getSchema<Question>(QUESTION_REF);
-  if (validate === undefined) throw new Error(`the question's schema has no ${QUESTION_REF}`);
-  return validate;
-})();
 
 /** `["options", "1", "text"]` as `.options[1].text`. */
 export const readable = (parts: readonly string[]) =>

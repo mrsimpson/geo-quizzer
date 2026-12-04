@@ -51,7 +51,16 @@ import { assessmentOf } from "./assessment.ts";
 import { assessmentMain, assessmentOffer, type AssessmentContext } from "./assessment-page.ts";
 import { piperDownloadSizeMb, piperVoiceFor, READ_ALOUD_TEMPOS } from "./read-aloud.ts";
 
-function sizeless(site: Site, image: string): boolean {
+/** Optional overrides for browser/single-HTML rendering without filesystem access. */
+export interface RenderOptions {
+  /** Overrides the URL emitted for bundled images and audio (e.g. data: URLs). */
+  assetUrl?: (asset: string) => string | undefined;
+  /** Overrides SVG intrinsic-size detection without reading from Node's filesystem. */
+  isSizelessSvg?: (image: string) => boolean;
+}
+
+function sizeless(site: Site, image: string, options?: RenderOptions): boolean {
+  if (options?.isSizelessSvg !== undefined) return options.isSizelessSvg(image);
   const file = site.images.get(image);
   return file !== undefined && isSizeless(file);
 }
@@ -88,7 +97,14 @@ class Context {
   quiet = 0;
   /** The marks written on this page so far, for its list of changes (diff-render.ts, bar). */
   readonly marks: markup.Entry[] = [];
-  constructor(site: Site, route: Route, islands: Islands, descriptions: Descriptions, diff?: SiteDiff) {
+  constructor(
+    site: Site,
+    route: Route,
+    islands: Islands,
+    descriptions: Descriptions,
+    diff?: SiteDiff,
+    options?: RenderOptions,
+  ) {
     this.diff = diff;
     this.pageDiff = route.page === undefined ? undefined : diff?.of(route.page);
     this.site = site;
@@ -98,14 +114,15 @@ class Context {
     this.locale = localeOf(route.lang);
     this.material = {
       lang: route.lang,
-      href: (image) => relative(route.path, image),
+      href: (image) => options?.assetUrl?.(image) ?? relative(route.path, image),
       resolve: this.resolve,
-      sizeless: (image) => sizeless(site, image),
+      sizeless: (image) => sizeless(site, image, options),
       audio: (name) => {
-        const file = site.audio.get(`audio/${name}`);
+        const asset = `audio/${name}`;
+        const file = site.audio.get(asset);
         if (file === undefined) return undefined;
         return {
-          src: relative(route.path, `audio/${name}`),
+          src: options?.assetUrl?.(asset) ?? relative(route.path, asset),
           text: file.meta.text,
           ...(file.meta.synthetic
             ? {
@@ -1406,8 +1423,9 @@ export function renderPage(
   islands: Islands = new Map(),
   descriptions: Descriptions = new Map(),
   diff?: SiteDiff,
+  options?: RenderOptions,
 ): RenderedPage {
-  const context = new Context(site, route, islands, descriptions, diff);
+  const context = new Context(site, route, islands, descriptions, diff, options);
   const content = main(context);
   const storageAttr = ` data-storage="${plain(site.storage ?? "explainer")}"`;
   const pageKeyAttr =
@@ -1443,6 +1461,7 @@ export function renderSite(
   islands: Islands = new Map(),
   descriptions: Descriptions = new Map(),
   diff?: SiteDiff,
+  options?: RenderOptions,
 ): RenderedPage[] {
-  return routes(site, diff !== undefined).map((route) => renderPage(site, route, islands, descriptions, diff));
+  return routes(site, diff !== undefined).map((route) => renderPage(site, route, islands, descriptions, diff, options));
 }

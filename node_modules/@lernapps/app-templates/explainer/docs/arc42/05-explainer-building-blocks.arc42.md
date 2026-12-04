@@ -66,6 +66,7 @@ flowchart TB
         bb-feedback-mode["Feedback mode"]
         bb-diff-mode["Diff mode"]
         bb-self-assessment["Self-assessment"]
+        bb-browser-runtime["Browser runtime"]
         bb-e2e["End-to-end tests"]
         bb-runtime-texts["Runtime texts"]
         bb-sql-engine["SQL engine"]
@@ -118,6 +119,9 @@ flowchart TB
     bb-self-assessment -->|"if-task-numbers"| bb-task-numbers
     bb-self-assessment -->|"if-runtime-texts"| bb-runtime-texts
     bb-self-assessment -->|"if-device-storage"| bb-tooling
+    bb-browser-runtime -->|"if-archetype-content"| bb-explainer-content
+    bb-browser-runtime -->|"if-data-files"| bb-explainer-data
+    bb-browser-runtime -->|"if-runtime-texts"| bb-runtime-texts
     bb-e2e -->|"if-archetype-content"| bb-explainer-content
     bb-e2e -->|"if-runtime-texts"| bb-runtime-texts
 ```
@@ -669,6 +673,37 @@ title: explainerTests()
 provider: bb-e2e
 protocol: TypeScript import, @lernapps/app-templates/explainer/e2e
 path: runtime/explainer/e2e.ts
+:::
+```
+
+### Browser runtime
+
+Built. Validates explainer content and renders it into one self-contained browser app under the same rules as the build,
+without requiring a build environment (`dec-explainer-browser-runtime`). Custom components are not executed here.
+
+```arc42
+:::building-block
+id: bb-browser-runtime
+title: Browser runtime
+parent: bb-archetype-runtime
+path: runtime/explainer/browser.ts
+technology: TypeScript
+requires: if-archetype-content, if-data-files, if-runtime-texts, if-questions
+implements: concept-languages
+:::
+```
+
+#### Browser runtime interface
+
+How static hosts validate explainer content and obtain a self-contained app directly in the browser.
+
+```arc42
+:::interface
+id: if-explainer-browser
+title: Explainer browser runtime
+provider: bb-browser-runtime
+protocol: Browser ESM export of @lernapps/app-templates
+path: runtime/explainer/browser.ts
 :::
 ```
 

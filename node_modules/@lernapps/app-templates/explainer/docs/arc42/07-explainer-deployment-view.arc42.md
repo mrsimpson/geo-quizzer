@@ -29,6 +29,6 @@ id: dn-explainer-page
 title: Explainer page
 type: container
 parent: dn-learner-browser
-hosts: bb-islands, bb-sql-engine, bb-spreadsheet, bb-generated-exercises, bb-open-tasks, bb-language-tasks, bb-speaking-tasks, bb-audio-player, bb-media, bb-task-numbers, bb-video, bb-feedback-mode, bb-diff-mode, bb-self-assessment, bb-runtime-texts, bb-explainer-components
+hosts: bb-browser-runtime, bb-islands, bb-sql-engine, bb-spreadsheet, bb-generated-exercises, bb-open-tasks, bb-language-tasks, bb-speaking-tasks, bb-audio-player, bb-media, bb-task-numbers, bb-video, bb-feedback-mode, bb-diff-mode, bb-self-assessment, bb-runtime-texts, bb-explainer-components
 :::
 ```

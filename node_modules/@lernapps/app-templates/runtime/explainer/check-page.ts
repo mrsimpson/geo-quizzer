@@ -1,14 +1,12 @@
-// The checks of one page of an explainer's content at build time, what the schema cannot say: its events, its images,
-// its blocks with their texts, formulas, links and depth, its exercises (a question of the question types, a generated
-// exercise with its expression and its property test, a vue-component block with its component), and that its exercises
-// have their anchors once.
-import { existsSync } from "node:fs";
-import { join } from "node:path";
+// The checks of one page of an explainer's content at build time (or in the browser), what the schema cannot say: its
+// events, its images, its blocks with their texts, formulas, links and depth, its exercises (a question of the question
+// types, a generated exercise with its expression and its property test, a vue-component block with its component), and
+// that its exercises have their anchors once.
 import { questionTexts } from "../shared/questions/question.ts";
 import { questionDetails } from "../shared/questions/validate.ts";
 import { checkMaterial, type AppChecks, type MaterialBlock } from "../shared/blocks/index.ts";
 import { propsProblems, textPaths, withData } from "./components/props.ts";
-import { readComponents } from "./components/read.ts";
+import type { readComponents } from "./components/read.ts";
 import {
   inLanguage,
   termId,
@@ -39,7 +37,7 @@ import {
   type Problems,
   type Texts,
   type YamlFile,
-} from "../shared/content.ts";
+} from "../shared/content-core.ts";
 import { textLanguages } from "../shared/languages.ts";
 import { formulaProblems } from "../shared/text/markdown.ts";
 
@@ -56,7 +54,8 @@ export interface PageCheck {
   yaml: YamlFile;
   texts: Texts;
   problems: Problems;
-  root: string;
+  /** Returns the stored file path/key for an image relative to src/ (e.g. "images/a.svg"), or undefined if missing. */
+  resolveImage: (image: string) => string | undefined;
   dataFiles: ReadonlyMap<string, YamlFile>;
   terms: Map<string, string>;
   images: Map<string, string>;
@@ -107,8 +106,8 @@ function appChecks(check: PageCheck, at: Path): AppChecks {
   const { yaml, texts } = check;
   return {
     imageExists: (image) => {
-      const file = join(check.root, "src", image);
-      if (!existsSync(file)) return false;
+      const file = check.resolveImage(image);
+      if (file === undefined) return false;
       check.images.set(image, file);
       return true;
     },

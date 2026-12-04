@@ -72,6 +72,25 @@ import { startDiff } from "./diff-client.ts";
 import { startReadAloud } from "./read-aloud-client.ts";
 
 /** Makes a generated exercise live: a task from a seed, checked by the shared questions, and "Neue Aufgabe". */
+/** Resolves `relative` against `base`, falling back to a dummy origin for opaque documents like about:srcdoc. */
+function safeUrl(relative: string, base: string): URL {
+  try {
+    return new URL(relative, base);
+  } catch {
+    return new URL(relative, "https://app.invalid/");
+  }
+}
+
+/** Updates the browser address when allowed; ignored in single-HTML hash-routed apps and opaque sandbox origins. */
+function safeReplaceState(url: string, root: Document): void {
+  if (root.documentElement.dataset["singleHtml"] === "true") return;
+  try {
+    history.replaceState(history.state, "", url);
+  } catch {
+    // opaque origins (about:srcdoc) or file:// restrictions
+  }
+}
+
 function startGenerated(
   element: HTMLElement,
   data: Extract<ExerciseData, { kind: "generated" }>,
@@ -89,7 +108,7 @@ function startGenerated(
   const from = numberFromAddress(location.href, spec.id);
   let number = from === undefined ? startNumber(element, count) : taskNumber(from, count);
   // the address always names the task shown: it is the link to share
-  history.replaceState(history.state, "", addressOf(location.href, spec.id, number));
+  safeReplaceState(addressOf(location.href, spec.id, number), element.ownerDocument);
 
   const show = (focus: boolean) => {
     const task = generate(spec, seeds[number - 1] ?? number, data.data);
@@ -137,7 +156,7 @@ function startGenerated(
     live.querySelector(".explainer-new-task")?.addEventListener("click", () => {
       // the tasks of the numbers are distinct: the next number is a new task
       number = nextTaskNumber(number, count);
-      history.replaceState(history.state, "", addressOf(location.href, spec.id, number));
+      safeReplaceState(addressOf(location.href, spec.id, number), element.ownerDocument);
       show(true);
     });
   };
@@ -197,7 +216,7 @@ async function copyText(text: string): Promise<boolean> {
 
 /** The absolute address of the page's tutor page with `query`, from the page at `href`. */
 const tutorAddress = (href: string, data: TutorData, query: string): string =>
-  new URL(`${data.tutor ?? ""}${query}`, new URL(data.root, href)).href;
+  new URL(`${data.tutor ?? ""}${query}`, safeUrl(data.root, href)).href;
 
 /**
  * `prompt` with the Markdown of the page's tutor page after it, for an assistant that fetches nothing: the app's own
@@ -206,7 +225,7 @@ const tutorAddress = (href: string, data: TutorData, query: string): string =>
 async function withMarkdown(prompt: string, data: TutorData, href: string): Promise<string> {
   if (data.markdown === undefined) return prompt;
   try {
-    const response = await fetch(new URL(data.markdown, new URL(data.root, href)).href);
+    const response = await fetch(new URL(data.markdown, safeUrl(data.root, href)).href);
     if (response.ok) return `${prompt}\n\n${(await response.text()).trimEnd()}\n`;
   } catch {
     // not reachable: the prompt names the tutor page
@@ -761,7 +780,7 @@ function startTutor(root: Document, data: TutorData, choice: WayChoice): void {
   });
 
   // the prompt's address starts at the root of the language tree, whichever page the section is on
-  const tree = new URL(data.root, root.location.href).href;
+  const tree = safeUrl(data.root, root.location.href).href;
   /** The start prompt: the page's tutor page with the page's task numbers and the learner's needs. */
   const start = (): string => {
     const text = data.start.split(data.base).join(tree);
@@ -782,8 +801,8 @@ function startTutor(root: Document, data: TutorData, choice: WayChoice): void {
   });
 }
 
-/** Starts the explainer on the page. */
-export function startExplainer(root: Document = document): void {
+/** Starts the explainer on the page. Pass `signal` when re-running on virtual route changes (single-HTML mode). */
+export function startExplainer(root: Document = document, signal?: AbortSignal): void {
   root.documentElement.classList.add("explainer-js");
   const main = root.querySelector<HTMLElement>("main");
   const tutor = tutorData(root);
@@ -798,27 +817,36 @@ export function startExplainer(root: Document = document): void {
     startTutor(root, tutor, choice);
     startHelp(root, tutor, progress, choice);
   }
+  const listenerOpts = signal === undefined ? undefined : { signal };
   // an exercise component's answers, from its island
-  root.addEventListener(ANSWERED_EVENT, (event) => {
-    const element = event.target;
-    const detail = (event as CustomEvent<{ correct?: unknown; answer?: unknown; message?: unknown } | null>).detail;
-    if (!(element instanceof HTMLElement) || element.id === "" || detail === null) return;
-    const text = (value: unknown) => (typeof value === "string" ? value : undefined);
-    progress.answered(
-      element.id,
-      numberFromAddress(root.location.href, element.id),
-      detail.correct === true,
-      text(detail.answer),
-      text(detail.message),
-    );
-  });
+  root.addEventListener(
+    ANSWERED_EVENT,
+    (event) => {
+      const element = event.target;
+      const detail = (event as CustomEvent<{ correct?: unknown; answer?: unknown; message?: unknown } | null>).detail;
+      if (!(element instanceof HTMLElement) || element.id === "" || detail === null) return;
+      const text = (value: unknown) => (typeof value === "string" ? value : undefined);
+      progress.answered(
+        element.id,
+        numberFromAddress(root.location.href, element.id),
+        detail.correct === true,
+        text(detail.answer),
+        text(detail.message),
+      );
+    },
+    listenerOpts,
+  );
   // an exercise component's solution, looked up after a wrong answer
-  root.addEventListener(REVEALED_EVENT, (event) => {
-    const element = event.target;
-    if (element instanceof HTMLElement && element.id !== "") {
-      progress.revealed(element.id, numberFromAddress(root.location.href, element.id));
-    }
-  });
+  root.addEventListener(
+    REVEALED_EVENT,
+    (event) => {
+      const element = event.target;
+      if (element instanceof HTMLElement && element.id !== "") {
+        progress.revealed(element.id, numberFromAddress(root.location.href, element.id));
+      }
+    },
+    listenerOpts,
+  );
   startVideos(root);
   startVocabulary(root);
   startSelfTests(root);
@@ -827,7 +855,7 @@ export function startExplainer(root: Document = document): void {
   startFeedback(root);
   startDiff(root);
   startSidebar(root);
-  startStepper(root);
+  startStepper(root, signal);
   startReadProgress(root);
   startAssessment(root, {
     chosen: (storage, ways) => new WayChoice(storage, ways).get(),
@@ -994,7 +1022,7 @@ function startReadProgress(root: Document): void {
  * Turns top-level sections of a content page into a clickable step-by-step view with JavaScript,
  * while keeping the page complete without JavaScript, in diff/feedback mode, and when printing.
  */
-function startStepper(root: Document): void {
+function startStepper(root: Document, signal?: AbortSignal): void {
   const main = root.querySelector<HTMLElement>("main.explainer[data-page-key]");
   if (!main) return;
   if (root.querySelector("main [data-diff]")) return;
@@ -1147,16 +1175,20 @@ function startStepper(root: Document): void {
 
   // Internal hash links, hash changes, and viewport scrolling (when all sections are shown)
   if (typeof window !== "undefined") {
-    window.addEventListener("hashchange", () => {
-      const target = stepForHash(root.location.hash);
-      if (target !== undefined) showStep(target, false);
-    });
+    window.addEventListener(
+      "hashchange",
+      () => {
+        const target = stepForHash(root.location.hash);
+        if (target !== undefined) showStep(target, false);
+      },
+      signal === undefined ? undefined : { signal },
+    );
     window.addEventListener(
       "scroll",
       () => {
         if (showAll) updateProgress();
       },
-      { passive: true },
+      signal === undefined ? { passive: true } : { passive: true, signal },
     );
   }
   main.addEventListener("click", (event) => {

@@ -3,14 +3,15 @@
 // for everything else); the validators of their files (the app, a chapter, a page, a data file) by format, and the explainer's own words for the errors of the schema (what a quote or a bundled
 // image lacks, which fields a block type has, which an exercise of a question type); the general messages are
 // shared/content.ts's.
-import { Ajv2020, type ValidateFunction } from "ajv/dist/2020.js";
 import schema from "./explainer.v1.schema.json" with { type: "json" };
 import schemaV2 from "./explainer.v2.schema.json" with { type: "json" };
 import questionSchema from "../shared/questions/question.v1.schema.json" with { type: "json" };
 import { knownProperties, schemasById } from "../shared/schema.ts";
 import { addressProblem, imageProblem, QUESTION_BRANCH, questionSchemas } from "../shared/questions/validate.ts";
-import { isObject, schemaProblems, type DescribeError, type Problems, type YamlFile } from "../shared/content.ts";
+import { isObject, schemaProblems, type DescribeError, type Problems, type YamlFile } from "../shared/content-core.ts";
+import { validators, validatorsV2 } from "./schema-validators.ts";
 
+export { validators };
 export const SCHEMA_ID = schema.$id;
 export const SCHEMA_ID_V2 = schemaV2.$id;
 /** The formats of the content: 1 without `format` in src/app.yaml, 2 with `format: 2`. */
@@ -21,30 +22,6 @@ export const SCHEMA_FILES: Readonly<Record<Format, string>> = {
   2: "node_modules/@lernapps/app-templates/runtime/explainer/explainer.v2.schema.json",
 };
 export const SCHEMA_FILE = SCHEMA_FILES[1];
-
-// union types ("type": ["string", "object"]) keep the messages of the comparator and the lists plain
-const ajv = new Ajv2020({ allErrors: true, strict: true, allowUnionTypes: true });
-for (const each of questionSchemas) ajv.addSchema(each);
-ajv.addSchema(schema);
-ajv.addSchema(schemaV2);
-const validator = (name: string, id = SCHEMA_ID): ValidateFunction => {
-  const validate = ajv.getSchema(`${id}#/$defs/${name}`);
-  if (validate === undefined) throw new Error(`the schema ${id} has no $defs/${name}`);
-  return validate;
-};
-export const validators = {
-  app: validator("app"),
-  chapter: validator("chapter"),
-  page: validator("page"),
-  data: validator("data"),
-  event: validator("event"),
-};
-/** The validators of format 2: its own app and page; chapters, data files and events are those of format 1. */
-const validatorsV2: typeof validators = {
-  ...validators,
-  app: validator("app", SCHEMA_ID_V2),
-  page: validator("page", SCHEMA_ID_V2),
-};
 
 /** The format of the app `app` (src/app.yaml as read): 2 when it names any format, which its schema then checks. */
 export const formatOf = (app: unknown): Format => (isObject(app) && app["format"] !== undefined ? 2 : 1);
