@@ -1,51 +1,78 @@
 # Structure
 
-## Files
+## Files (Format 1)
 
-| Level | File | Holds |
-|---|---|---|
-| App | `src/app.yaml` | `format: 2`, `strand` or `subject`, `title`, `intro`, `languages`, the order of `chapters`, `sources` |
-| Chapter | `src/<chapter>/chapter.yaml` | `title`, `summary`, the order of its `pages` |
-| Page | `src/<chapter>/<page>.yaml` | `title`, `description`, `competencies` or `recap`, `blocks` |
-| Section | a `section` block in a page | `id`, `title`, `blocks`; one more level of sections inside |
-
+- `src/app.yaml` (`App`), `src/<chapter>/chapter.yaml` (`Chapter`), `src/<chapter>/<page>.yaml` (`Page`), `src/data/<name>.yaml` (`DataFile`).
 - `chapters` and `pages` list every folder and file exactly once, in reading order. Nothing is sorted by name.
 - An app with one chapter hides it in the navigation; the addresses keep it (`/<chapter>/<page>/`).
-- Ids: lower-case letters, digits and hyphens, unique per level, kept once published. Not allowed as a chapter id:
-  `data`, `images`, `glossar`, `components`, `assets`, `scope`, `einschaetzung`.
+- Ids: lower-case letters, digits and hyphens, unique per level, kept once published. Reserved chapter ids:
+  `data`, `images`, `audio`, `medien`, `glossar`, `components`, `datasets`, `assets`, `scope`, `einschaetzung`.
 - Depth: page, section, subsection. Headings follow from the nesting. A box (`example`, `note`) holds no sections.
-- The runtime generates the navigation: contents on the start page and the chapter pages, breadcrumbs, previous and
-  next across chapters, the contents of a page from three sections on, the glossary from `definition` blocks.
+- The runtime generates navigation, breadcrumbs, contents (from 3 sections on), and glossary from `definition` blocks.
 
-## The place on the learning map
+<!-- schema: structure-v1 (written by scripts/schema-refs.ts) -->
 
-Which strand, which competency on which page and which order: skill `lernapps-explainer-design` ("Map the content").
-Here is how to write the result.
+```ts
+type Source = { title: Text; url?: string /* https://... */ }
+type App = {
+  title: Text
+  intro: Markdown
+  languages: (string /* 2-letter code */)[] /* 1+ */
+  chapters: Id[] /* 1+ */
+  sources?: Source[] /* 1+ */
+  tutor?: { rules?: Markdown }
+  tasks?: { start?: "random" | "first" }
+  engines?: "sql"[] /* unique */
+  scope?: { text?: Markdown; out: Text[] /* 1+ */ }
+}
+type Chapter = { title: Text; summary?: Markdown; pages: Id[] /* 1+ */; selfAssessment?: SelfAssessment; scope?: Markdown }
+type Page = { title: Text; description?: Text; blocks: Block[]; scope?: Markdown }
+type DataValue = number | boolean | Text | DataValue[] | Record<string, DataValue>
+type DataFile = Record<string, DataValue>[] /* 1+ */
+```
+
+<!-- end of schema: structure-v1 -->
+
+## The place on the learning map (Format 2)
+
+Omit these in Format 1 apps (such as `practice` no-npx). Which strand, competency and order: skill
+`lernapps-explainer-design` ("Map the content"). `lernapps check` compares ids with the map before the push.
+
+<!-- schema: structure-v2 (written by scripts/schema-refs.ts) -->
+
+```ts
+type Strand = string /* "<subject>/<strand>" | "none" */
+type Subject = string /* id */
+type Competency = string /* "<subject>/<competency>" */
+type AppV2 = App & { format: 2; strand?: Strand; subject?: Subject } // strand OR subject (not both)
+type PageV2 = Page & {
+  competencies?: Id[] /* 1+, unique */
+  ahead?: Id[] /* 1+, unique */
+  recap?: Competency | Competency[] /* 1+, unique */
+  recapTitles?: Record<string, Text>
+} // competencies OR recap (not both)
+```
+
+<!-- end of schema: structure-v2 -->
+
+- `strand`: `<subject>/<strand>` or `none` (not on the map). `subject`: unit app across strands instead of `strand`
+  (only where the map says `explainerFocus: competency`).
+- `competencies`: map ids practised by the page (usually one; omit with `strand: none`). `ahead`: prerequisite ids placed
+  later on purpose. `recap`: `<subject>/<competency>` (or list) instead of `competencies`.
 
 ```yaml
 # src/app.yaml
-# yaml-language-server: $schema=../node_modules/@lernapps/app-templates/runtime/explainer/explainer.v2.schema.json
 format: 2
-strand: mathematik/stochastik   # "<subject>/<strand>" of the map, or none
+strand: mathematik/stochastik
 title: Stochastik
 ```
 
 ```yaml
 # src/zufall/laplace.yaml
 title: Laplace-Wahrscheinlichkeit
-competencies: [laplace]         # the id of the map
+competencies: [laplace]
 blocks: [...]
 ```
-
-| Field | Where | Value |
-|---|---|---|
-| `strand` | `src/app.yaml` | a strand app: `<subject>/<strand>`, or `none` for an app that is not on the map |
-| `subject` | `src/app.yaml` | a unit app across strands: `<subject>`, instead of `strand`; only where the subject's map says `explainerFocus: competency` |
-| `competencies` | every page | the ids of the map the page practises, as a rule one; with `strand: none` the page has none |
-| `recap` | a recap page | `<subject>/<competency>`, or a list of them, instead of `competencies` |
-| `ahead` | a page with `competencies` | the ids of prerequisites that come on a later page on purpose |
-
-The build cannot know the ids of the map: `lernapps check` compares them with the map before the push.
 
 ### A recap page
 
@@ -62,9 +89,10 @@ blocks:
       eines Körpers in Kilogramm angeben.
 ```
 
-- It is short and has no new content. It needs no exercise: a self-check is plain text the learner answers in their
-  head. One or two exercises to check what it repeats are allowed, a third is a build problem; they are not part of a
-  self-assessment. Do not build a normal page with exercises that says it repeats something: use a recap page.
+- It is short and has no new content. It needs no exercise: a self-check can be plain text or a `self-test` block
+  (`blocks.md`, unchecked and stored nowhere). One or two exercises to check what it repeats are allowed, a third is a
+  build problem; they are not part of a self-assessment. Do not build a normal page with exercises that says it repeats
+  something: use a recap page.
 - Its text names each competency of `recap`, with its name or its "Ich kann …" sentence from
   `https://lernapps.net/apps/map/<subject>.json` (`recap-names-competencies`). The runtime adds the link to each
   competency on the map by itself.

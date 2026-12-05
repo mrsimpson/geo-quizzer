@@ -28,7 +28,7 @@ Chapters of pages that explain a topic, with exercises on every page. Every page
 - Generated exercises (`generated`): each task draws new numbers or records, with typical mistakes, a hint and the
   way to the solution. They can use roots, powers, trigonometry and chemical formulas from a data file. The build
   tests them over fixed seeds. Without JavaScript, three worked tasks show with their solutions. How to write them is
-  in the [schema](../runtime/explainer/explainer.v1.schema.json) (`$defs/generated`).
+  in the `lernapps-explainer` skill (`references/exercises.md`).
 - Formulas in texts are `$…$`. A dollar sign that is no formula is `\$`, in every text, so a cell reference shows as
   `\$D\$4`. In an exercise's texts (question, options, info, explanation, generated, feedback) `` `$D$4` `` shows as
   code and is never a formula either.
@@ -277,11 +277,11 @@ only provides the content and the exercises.
 ## What the app supplies
 
 - The content as YAML in `src/`: `app.yaml`, a folder per chapter with `chapter.yaml` and its pages, `data/` and
-  `images/` ([schema](../runtime/explainer/explainer.v2.schema.json), format 2). Vue components in
+  `images/` (format 2; see the `lernapps-explainer` skill references). Vue components in
   `src/components/` where no block fits.
 - Its place on the catalog's learning map (format 2): the app's strand, and the competencies each page practises. A
   unit app may instead name a subject and span its strands, if the subject's map allows it.
 - A recap page repeats one or more competencies from elsewhere that the app needs (`recap: physik/kraft`, or
   `recap: [physik/kraft, physik/masse]` for one short recap at the start of a chapter). The runtime links each on the
   learning map, and the page's text names each.
-- Format 1 ([schema](../runtime/explainer/explainer.v1.schema.json)) stays valid, without a place on the map.
+- Format 1 stays valid, without a place on the map.

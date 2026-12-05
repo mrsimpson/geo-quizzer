@@ -33,7 +33,7 @@ const PAGE_FIELDS = new Set(["competencies", "recap"]);
 
 const schemas = schemasById(...questionSchemas, schema);
 
-const BLOCK_DEFINITIONS: Readonly<Record<string, string>> = {
+export const BLOCK_DEFINITIONS: Readonly<Record<string, string>> = {
   text: "textBlock",
   formula: "formula",
   figure: "figure",
@@ -44,6 +44,8 @@ const BLOCK_DEFINITIONS: Readonly<Record<string, string>> = {
   quote: "quote",
   code: "code",
   video: "video",
+  vocabulary: "vocabulary",
+  "self-test": "selfTest",
   example: "box",
   note: "box",
   section: "section",
@@ -217,18 +219,17 @@ const describe: DescribeError = (error, path, value) => {
               ? "drawing"
               : undefined;
       if (typeof type === "string" && type in QUESTION_BRANCH) {
-        return questionFields(type).has(property)
-          ? null
-          : { message: `${property} is not a field of a ${type} exercise` };
+        const fields = questionFields(type);
+        if (fields.has(property)) return null;
+        const allowed = [...fields].sort().join(", ");
+        return { message: `${property} is not a field of a ${type} exercise (allowed: ${allowed})` };
       }
-      if (
-        definition === undefined ||
-        property === "type" ||
-        knownProperties(schemas, schema.$id, definition).has(property)
-      )
-        return null;
+      if (definition === undefined || property === "type") return null;
+      const fields = knownProperties(schemas, schema.$id, definition);
+      if (fields.has(property)) return null;
+      const allowed = [...fields].sort().join(", ");
       const what = path.at(-1) === "draw" ? `a ${String(kind)} drawing` : `a ${String(type)} block`;
-      return { message: `${property} is not a field of ${what}` };
+      return { message: `${property} is not a field of ${what} (allowed: ${allowed})` };
     }
     case "enum":
       if (path.at(-1) !== "type") return undefined;
