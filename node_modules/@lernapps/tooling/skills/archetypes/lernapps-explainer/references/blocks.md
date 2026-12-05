@@ -4,23 +4,75 @@
 - Prose: restricted Markdown: paragraphs, `**bold**`, `*italics*`, lists, links, line breaks, `$…$`.
 - No headings (use `section`), HTML, images, code, quotes, tables in Markdown: each has its block.
 - App-internal links start with `/` (`/prozent/grundwert/#regel`); the build checks them.
+- Other block types: quiz's six types (`question-types.md`), `generated` and `open-task` (`exercises.md`),
+  `vocabulary`, `language-task` and `speaking-task` (`language-tasks.md`), `vue-component` (`components.md`).
 
-| `type` | Fields | Shows |
-|---|---|---|
-| `section` | `id`, `title`, `blocks` | heading and blocks |
-| `text` | `text` | prose |
-| `formula` | `formula` (LaTeX subset, no `$`) | formula on its own line, MathML |
-| `figure` | `draw` (`hundred-grid` with `filled`, `bar` with `part`, `whole`) or `image` (`images/<name>.svg`, `source`, `licence`); `alt`, `caption` | inline SVG or bundled image; `bar` is one strip, the whole, with the part shaded and labelled with its percentage: a part of a whole only, never two quantities side by side or a value above the whole (an `image` or a `table` instead) |
-| `labelled-figure` | `image`, `alt`, `caption`, `labels` (`x`, `y` in %, `text`, optional `marker` of 1 to 3 characters, e.g. the material's `A` to `E`, else the number), `legend` (default `true`; `false` shows only the markers, then `alt` names every marker), `source`, `licence` | image with markers (letters or numbers) and a legend of the texts |
-| `table` | `caption`, `header`, `rowHeaders`, `rows` | table with caption |
-| `timeline` | `events` (`date`, `title`, `label`, `text`) or `data` | dated events, earliest first |
-| `definition` | `term`, `explanation` | term in place, in the glossary |
-| `quote` | `text`, `origin` (`author`, `work`, `year`), `source`, `licence` | quotation with origin |
-| `code` | `language` (bash, c, css, html, java, javascript, json, plaintext, python, sql, typescript), `code`, `caption` | highlighted code |
-| `example`, `note` | `title`, `blocks` | box: worked example, hint |
-| `video` | `youtube` (the 11-character id, not the address), `title`, `channel` (both as on YouTube, plain strings) | YouTube video behind two clicks: link, channel, privacy note; player only after a click |
-| exercises | quiz's six types, `generated` | `exercises.md` |
-| `vue-component` | `component`, `props`, `nojs` | `components.md` |
+<!-- schema: blocks (written by scripts/schema-refs.ts) -->
+
+```ts
+type Text = string | Record<Lang, string> // string if only [de], else map per language
+type Markdown = string | Record<Lang, string>
+type ImageFile = string // images/<id>.(svg|png|jpg|webp)
+type Image = ImageFile | Record<Lang, ImageFile>
+type Section = { type: "section"; id: Id; title: Text; blocks: Block[] }
+type TextBlock = { type: "text"; text: Markdown }
+type Formula = { type: "formula"; formula: Latex }
+type Drawing = { kind: "hundred-grid"; filled: number /* 0..100 */ } | { kind: "bar"; part: number /* >=0 */; whole: number /* >0 */ }
+type Figure = {
+  type: "figure"
+  draw?: Drawing
+  image?: Image /* requires source, licence */
+  alt: Text
+  caption: Markdown
+  source?: string | Record<string, string>
+  licence?: string
+}
+type LabelledFigure = {
+  type: "labelled-figure"
+  image: Image
+  alt: Text
+  caption?: Markdown
+  legend?: boolean
+  labels: ({ marker?: string /* 1..3 chars */; x: number /* 0..100 */; y: number /* 0..100 */; text: Text })[] /* 1+ */
+  source: string | Record<string, string>
+  licence: string
+}
+type Table = { type: "table"; caption: Text; header?: Markdown[] /* 1+ */; rowHeaders?: boolean; rows: (Markdown[] /* 1+ */)[] /* 1+ */ }
+type Event = { date: number | string /* YYYY[-MM[-DD]] */; label?: Text; title: Text; text?: Markdown }
+type Timeline = { type: "timeline"; events?: Event[] /* 1+ */; data?: Id }
+type Definition = { type: "definition"; term: Text; explanation: Markdown }
+type Quote = {
+  type: "quote"
+  text: Markdown
+  origin: { author: Text; work?: Text; year?: number | Text }
+  source: string | Record<string, string>
+  licence: string
+}
+type Code = {
+  type: "code"
+  language: "bash" | "c" | "css" | "html" | "java" | "javascript" | "json" | "plaintext" | "python" | "sql" | "typescript"
+  code: string
+  caption?: Text
+}
+type Video = { type: "video"; youtube: string /* 11-char YouTube id */; title: string; channel: string }
+type Box = { type: "example" | "note"; title: Text; blocks: Block[] }
+type SelfTest = {
+  type: "self-test"
+  question: Text
+  options: { text: Text; correct: boolean; info: Text }[] /* 2..5 */
+  right?: Text
+  wrong?: Text
+}
+```
+
+<!-- end of schema: blocks -->
+
+- `figure`: `bar` is one strip, the whole, with the part shaded and labelled with its percentage — a part of a whole
+  only, never two quantities side by side or a value above the whole (use `image` or `table` instead).
+- `labelled-figure`: `x`, `y` in %, optional `marker` (else numbered); `legend: false` shows only markers, then `alt`
+  names every marker.
+- `self-test`: short unchecked check for a recap page (not counted as an exercise). `definition` populates the glossary;
+  `timeline` orders dated events earliest first.
 
 ```yaml
 - type: section
@@ -38,52 +90,31 @@
       caption: Die 12 gefärbten Kästchen sind 12 % des Ganzen.
 ```
 
-- Images in `src/images/`: found under a free licence (e.g. Wikimedia Commons) or your own, generated or drawn as
-  SVG. Always `source` (URL or citation, e.g. `eigene Zeichnung`, `KI-generiert`) and `licence` (SPDX id, e.g.
-  `CC-BY-SA-4.0`, or `gemeinfrei`). Several languages: a citation is a language map; a URL one string.
+- Images in `src/images/`: free licence (e.g. Wikimedia Commons) or own SVG/generated (`source`: URL or citation like
+  `eigene Zeichnung`, `KI-generiert`; `licence`: SPDX id or `gemeinfrei`). Multi-language: citation = language map, URL = string.
 
 ## Videos
 
-- YouTube only, explainer only (not in a quiz question's `material`). No thumbnail, no video files in the bundle.
-- `title`, `channel`: as YouTube names them, in the video's language; the page's language does not change them.
-- What the learner should notice in the video: a `text` block before it; the block has no note field.
-- An app with a video loads from another server after a click: its catalog entry says `fitness.thirdParty: on-click`,
-  and with the choice "Videos immer direkt laden" also `fitness.storage: device`.
-
-```yaml
-- type: video
-  youtube: rkLmLaFHodo
-  title: einstufiger Zufallsversuch | Wahrscheinlichkeitsrechnung - einfach erklärt
-  channel: Lehrerschmidt
-```
+- YouTube only, explainer only (never in `material`). No thumbnail, no video files. `title`/`channel`: exact YouTube
+  strings (never translated). Note what to watch for in a `text` block before it.
+- Catalog entry needs `fitness.thirdParty: on-click` (and `fitness.storage: device` for "Videos immer direkt laden").
+  Example: `{ type: video, youtube: rkLmLaFHodo, title: "...", channel: Lehrerschmidt }`.
 
 ## Formulas
 
-- LaTeX subset → MathML; `formula` block or inline `$…$`.
-- Commands: `\frac`, `\cdot`, `\times`, `\div`, `\%`, `\text`, `^`, `_`, `\sqrt`, `\approx`, `\pm`, `\le`, `\ge`,
-  `\neq`, `\,`, parentheses, braces (`\{`, `\}`).
-- Trigonometry and more: `\sin`, `\cos`, `\tan`, `\arcsin` (or `\sin^{-1}`), `\arccos`, `\arctan`, Greek letters
-  (`\alpha`, `\varphi`, `\pi`, `\Delta`, …), degrees (`30^\circ`), spaces (`\ `, `\quad`, `\qquad`), `\Rightarrow`,
-  `\Leftrightarrow`, `\left(` … `\right)`:
-  `'\sin \alpha = \frac{a}{c} \quad \Rightarrow \quad a = c \cdot \sin \alpha'`.
-- Chemistry (mhchem): `\ce{2H2 + O2 -> 2H2O}`, `\ce{CO2 + H2O <=> H2CO3}`, units `\pu{123 kJ/mol}`.
-- Other command or parse error → build fails with the place.
-- YAML formulas in single quotes. Same in every language unless `\text{…}` differs (then a map).
+- LaTeX subset → MathML (`formula` block or inline `$…$`). Commands: `\frac`, `\cdot`, `\times`, `\div`, `\%`,
+  `\text`, `^`, `_`, `\sqrt`, `\approx`, `\pm`, `\le`, `\ge`, `\neq`, `\,`, `\{`, `\}`, `\sin`, `\cos`, `\tan`,
+  `\arcsin`, `\arccos`, `\arctan`, Greek (`\alpha`, `\varphi`, `\pi`, `\Delta`, …), degrees (`30^\circ`), spaces
+  (`\ `, `\quad`, `\qquad`), `\Rightarrow`, `\Leftrightarrow`, `\left(` … `\right)`, mhchem (`\ce{…}`, `\pu{…}`).
+- Single-quote YAML formulas. Same in every language unless `\text{…}` differs (then a map).
 
 ## Languages
 
-- `languages` in `src/app.yaml`, German first: `[de]` or `[de, en]` (runtime texts: de, en).
-- Never English only: with `[de]` the pages and the runtime's texts are German, so English strings mix both.
-  English wanted → `[de, en]`.
-- A string = German, enough only while German is the only language. Else every text a map:
-  `title: { de: Die drei Stände, en: The three estates }`.
-- Build fails on a missing translation (`the translation is missing; write the text as a map: { de: …, en: … }`)
-  and an undeclared language.
-- Same in every language: ids, addresses, numbers, formulas, drawn figures.
-- Trees: German at root, others under `/<language>/`; `lang`, `hreflang`, plain-link switch.
+- `languages` in `src/app.yaml`, German first (`[de]` or `[de, en]`; never English only).
+- `[de]` only → plain strings; multi-language → every learner text a map (`{ de: …, en: … }`); ids, numbers, formulas,
+  drawn figures stay shared. Trees: German at root, others under `/<language>/`.
 
 ## Data files
 
-- `src/data/<name>.yaml`: list of records, same fields; a field name starts with a lower-case letter, then letters
-  and digits (`masse`, `hoeheM`; not `Masse`, `h_m`); values number, boolean, text (map if several languages).
-- Used by `timeline` (`data: ereignisse`) and `generated` (`from: { data: elemente }`). Each fact once, there.
+- `src/data/<name>.yaml`: list of records, camelCase field names (`masse`, `hoeheM`), values number/boolean/Text. Used
+  by `timeline` (`data: ereignisse`) and `generated` (`from: { data: elemente }`).

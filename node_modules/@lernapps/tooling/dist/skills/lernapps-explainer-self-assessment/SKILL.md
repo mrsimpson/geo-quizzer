@@ -95,3 +95,13 @@ selfAssessment:
 - A recap page (`recap`) is never part of a self-assessment, whatever exercises it has (at most two).
 - Never `selfAssessment` in `src/app.yaml` (build problem): the app's comes from the chapters.
 - Nothing about a real learner in any file (`no-learner-data-in-texts`).
+
+## Exact fields
+
+<!-- schema: self-assessment (written by scripts/schema-refs.ts) -->
+
+```ts
+type SelfAssessment = { pages: ({ exercises: (string /* "/<chapter>/<page>/#<id>" */)[] /* 1+ */ })[] /* 1+ */ }
+```
+
+<!-- end of schema: self-assessment -->

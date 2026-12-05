@@ -2,8 +2,7 @@
 
 - `language-task`: the learner writes a word, a form or sentences in a language; the page checks it against the
   answers the task lists. Patterns, principles and examples: skill `lernapps-exercise-patterns`,
-  `references/foreign-languages.md`.
-- Schema: `$defs/languageTask` of the explainer's schema. Counts as a page's exercise; may be in a self-assessment.
+  `references/foreign-languages.md`. Counts as a page's exercise; may be in a self-assessment.
 
 ## Fields
 
@@ -28,6 +27,27 @@
 - Gaps: `[ … ]` on the side the learner writes; alternatives of a gap: `[a|b]`.
 - Further whole answers, mode `write` only: `accepted`.
 - At most 64 versions per item.
+
+```yaml
+- type: language-task
+  id: verb-luecken
+  languages: { source: de, target: fr }
+  mode: choice
+  items:
+    - source: Ich bin in Berlin.
+      target: "Je [suis] à Berlin."
+      distractors: [[es, est]]
+      mistakes:
+        - { answer: est, message: "*est* gehört zu *il/elle*; mit *je* heißt es *suis*." }
+- type: language-task
+  id: etre-tabelle
+  languages: { source: de, target: fr }
+  mode: table
+  table:
+    caption: Präsens von *être*
+    header: [Person, Form]
+    rows: [[je, "[suis]"], [tu, "[es]"], [il / elle, "[est]"]]
+```
 
 ## Gotchas
 
@@ -79,3 +99,72 @@
   pronunciation. Fields: `id`, `language` (the target language code), `items` (1–10, each `audio` and optional `text`),
   `task`, `hint`. The page checks nothing, and the recording stays in the browser. It counts as the page's exercise, but a
   chapter's `selfAssessment` cannot ask it. Make the models and write the block with skill `lernapps-audio`.
+
+```yaml
+- type: speaking-task
+  id: begruessung-sprechen
+  language: fr
+  task: Hör zu und sprich die Sätze nach.
+  items:
+    - { audio: bonjour.mp3, text: "Bonjour !" }
+```
+
+## Exact fields
+
+<!-- schema: language-tasks (written by scripts/schema-refs.ts) -->
+
+```ts
+type LanguageItem = {
+  source?: string
+  target?: string
+  audio?: string /* <id>.mp3 */
+  cue?: string
+  marker?: string
+  accepted?: string[] /* 1+ */
+  mistakes?: { answer: string; message: Text }[] /* 1+ */
+  distractors?: (string[] /* 1..4 */)[] /* 1+ */
+  examples?: { accepted?: (string | string[] /* 1+ */)[] /* 1+ */; rejected?: (string | string[] /* 1+ */)[] /* 1+ */ }
+}
+type LanguageTask = {
+  type: "language-task"
+  id: Id
+  task?: Markdown
+  languages: { source: Lang; target: Lang }
+  direction?: "to-target" | "to-source"
+  mode?: "write" | "gap" | "choice" | "table"
+  form?: {
+    case?: "ok" | "hint" | "partly" | "wrong"
+    accents?: "ok" | "hint" | "partly" | "wrong"
+    hyphen?: "ok" | "hint" | "partly" | "wrong"
+    apostrophe?: "ok" | "hint" | "partly" | "wrong"
+    punctuation?: "ok" | "hint" | "partly" | "wrong"
+  }
+  material?: MaterialBlock[] /* 1+ */
+  items?: LanguageItem[] /* 1..20 */
+  table?: { caption?: Text; header?: string[] /* 1+ */; rows: (string[] /* 1+ */)[] /* 1..20 */ }
+  hint?: Markdown
+  explanation?: Markdown
+}
+type VocabularyForms = { caption: Text; header?: Text[] /* 2+ */; rows: (string[] /* 2+ */)[] /* 1..12 */ }
+type VocabularyEntry = {
+  target: string
+  source: string
+  gender?: "m" | "f" | "n"
+  forms?: string[] /* 1..6 */
+  example?: { target: string; source: string }
+  note?: Markdown
+  falseFriend?: Markdown
+  inflection?: VocabularyForms[] /* 1..4 */
+}
+type Vocabulary = { type: "vocabulary"; caption: Text; languages: { source: Lang; target: Lang }; entries: VocabularyEntry[] /* 1..50 */ }
+type SpeakingTask = {
+  type: "speaking-task"
+  id: Id
+  language: Lang
+  task?: Markdown
+  items: ({ audio: string /* <id>.mp3 */; text?: string })[] /* 1..10 */
+  hint?: Markdown
+}
+```
+
+<!-- end of schema: language-tasks -->

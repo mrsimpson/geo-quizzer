@@ -203,3 +203,21 @@ severity: error
 ```
 
 - Own code max 20 kB gzip. More → split, or a new block: write it into the retrospective.
+
+## Exact fields
+
+<!-- schema: components (written by scripts/schema-refs.ts) -->
+
+```ts
+type ComponentExample = { answer: unknown; seed?: number /* >=1 */ }
+type VueComponent = {
+  type: "vue-component"
+  id?: Id
+  component: string /* PascalCase */
+  props?: Record<string, unknown>
+  nojs?: Markdown
+  examples?: { accepted?: ComponentExample[]; rejected?: ComponentExample[] }
+}
+```
+
+<!-- end of schema: components -->

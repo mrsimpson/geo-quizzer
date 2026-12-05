@@ -17,7 +17,6 @@ complete chapter to look things up in is `node_modules/@lernapps/app-templates/e
 ## A page
 
 ```yaml
-# yaml-language-server: $schema=../../node_modules/@lernapps/app-templates/runtime/explainer/explainer.v2.schema.json
 title: Prozentwert
 description: "Den Prozentwert berechnen: mit einem Beispiel und dem Hunderterfeld."
 competencies: [prozent-prozentwert]
@@ -83,7 +82,7 @@ These fail the build or the check most often. Each line says what to write inste
   with text in block style, as above. Quote a text that looks like a number too (`"8."`, `"0"`, `"01000001"`).
 - **Formulas.** Only the commands listed in [references/blocks.md](references/blocks.md) ("Formulas"): `\overline`,
   `\cdots` and `\ldots` are not among them. Write a formula in single quotes.
-- **Every option has `text`, `correct` and `info`; every question has `explanation`.** The schema requires them;
+- **Every option has `text`, `correct` and `info`; every question has `explanation`.** All four are required;
   `links` is optional (rule `quiz-further-reading`). A table cell is never empty, a header cell neither.
 - **Headings.** A heading is a `section` block with `id` and `title`, never a Markdown heading in a text.
 - **`generated`.** No mistake may give the same number as the answer for any drawn values: narrow the range of
@@ -97,7 +96,8 @@ These fail the build or the check most often. Each line says what to write inste
 - **Writing a page through the shell.** A heredoc with an unquoted delimiter replaces `$…` and `\`. Use your file
   tool, or `<<'EOF'`.
 
-After each page, run `npx vp build`: a problem is one line `file:line: place (language): what to do`. Fix where it
+These Markdown references hold the complete, generated field types for every block — never read the raw JSON schema
+files. After each page, run `npx vp build`: a problem is one line `file:line: place (language): what to do`. Fix where it
 points, then go on. Before each commit, run `npx vp check --fix`: it formats the YAML, which the commit hook
 otherwise rejects. `npx --no -- lernapps check` runs everything and names the rule of each finding.
 

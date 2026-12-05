@@ -21,7 +21,7 @@ feature: assistants read it before they choose an archetype.
 | Folder | Archetype | What the app supplies |
 |---|---|---|
 | [`quiz/`](quiz/) | A quiz about things to know: questions with options, feedback, score and solutions. | The question bank `src/quiz.json` ([schema](runtime/quiz/quiz.v1.schema.json)). |
-| [`explainer/`](explainer/) | Chapters of pages that explain a topic, with an exercise on every page except recap pages. Readable without JavaScript. | The content as YAML in `src/`, and Vue components where no block fits ([schema](runtime/explainer/explainer.v2.schema.json)). |
+| [`explainer/`](explainer/) | Chapters of pages that explain a topic, with an exercise on every page except recap pages. Readable without JavaScript. | The content as YAML in `src/`, and Vue components where no block fits (documented in the `lernapps-explainer` skill). |
 | [`interactive/`](interactive/) | An app whose doing is the content, such as a game or a trainer, behind a static start page. | `src/app.yaml` ([schema](runtime/interactive/interactive.v1.schema.json)), a core, Vue components and playthroughs ([schema](runtime/interactive/playthrough.v1.schema.json)). |
 
 Every archetype can have pages in one or more languages.
