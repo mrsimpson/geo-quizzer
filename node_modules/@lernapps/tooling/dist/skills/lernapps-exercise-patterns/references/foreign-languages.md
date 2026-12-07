@@ -50,7 +50,7 @@ severity: hint
 - Prerequisites in order: each `requires` of a page's competency comes on an earlier page. Nothing missing in
   between: a step of the chain the unit skips is a gap.
 - At the entry: what learners bring from earlier units goes on a recap page before the first page that needs it
-  (`recap: <subject>/<competency>`), or the page links it on the map. `lernapps check` names each missing one
+  (`recap: <subject>/<competency>`), or the page links it on the map. `lernapps check` (`validate.mjs`) names each missing one
   (`prerequisites-in-order`).
 
 ## Kinds of competency
@@ -87,7 +87,9 @@ severity: hint
 
 ## Examples (French)
 
-Examples only, for French; take the idea, not the words. The complete example app is
+Examples only, for French; take the idea, not the words.
+
+[coding-agent] The complete example app is
 `node_modules/@lernapps/app-templates/explainer/examples/franzoesisch/`.
 
 - Situation: "Du triffst eine Austauschschülerin und stellst dich vor."

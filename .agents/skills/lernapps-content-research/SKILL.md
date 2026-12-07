@@ -6,9 +6,12 @@ license: MIT
 
 # Content research
 
-Content comes from the learning map, the creator and sources you opened, never from memory. A filled-in content guide
-(`.agents/skills/app-content/SKILL.md`) comes first: its decisions stand, and you research only the gaps. Read every
-file the creator gives you.
+Content comes from the learning map, the creator and sources you opened, never from memory.
+
+[coding-agent] A filled-in content guide
+(`.agents/skills/app-content/SKILL.md`) comes first: its decisions stand, and you research only the gaps.
+
+Read every file the creator gives you.
 
 ## 1. The learning map
 

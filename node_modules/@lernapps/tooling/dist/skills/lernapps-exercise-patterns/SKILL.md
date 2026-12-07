@@ -8,7 +8,7 @@ license: MIT
 
 - Learners act on every page or screen (`learners-act`).
 - Learners derive, not only read off: show how a value comes about (tree diagram, step, model), then let them do it.
-- The content guide `.agents/skills/app-content/SKILL.md` names the app's patterns. It takes precedence.
+- [coding-agent] The content guide `.agents/skills/app-content/SKILL.md` names the app's patterns. It takes precedence.
 - Three levels. Take the next level only when the one before cannot express the competency.
 
 ## The kind of practice and the archetype

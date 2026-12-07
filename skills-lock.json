@@ -48,14 +48,14 @@
       "sourceType": "node_modules",
       "skillPath": "skills/content/lernapps-content-research/SKILL.md",
       "version": "0.12.3",
-      "computedHash": "d4ea4abfe367fbfd31f7755e911d228362033937596a9e53f12507d99ab106de"
+      "computedHash": "87567d4e55fafc2ce1f7436d0f4cac92ebd812ad1a7c03b79a79466c6d4a5491"
     },
     "lernapps-exercise-patterns": {
       "source": "@lernapps/tooling",
       "sourceType": "node_modules",
       "skillPath": "skills/content/lernapps-exercise-patterns/SKILL.md",
       "version": "0.12.3",
-      "computedHash": "b025b49a31619ce3b10d04d220e903047f64217803349a0a5909f456ed8164d0"
+      "computedHash": "6dc78980d4b5a368e5efded390eb6b5a32d4dffb2e8823ef92ea258ca5c33454"
     },
     "lernapps-github": {
       "source": "@lernapps/tooling",
