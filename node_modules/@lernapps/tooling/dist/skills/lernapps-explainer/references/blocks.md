@@ -69,8 +69,11 @@ type SelfTest = {
 
 - `figure`: `bar` is one strip, the whole, with the part shaded and labelled with its percentage — a part of a whole
   only, never two quantities side by side or a value above the whole (use `image` or `table` instead).
-- `labelled-figure`: `x`, `y` in %, optional `marker` (else numbered); `legend: false` shows only markers, then `alt`
-  names every marker.
+- `labelled-figure`: `x`, `y` in %, optional `marker` (else numbered). In a block that explains, the figure shows its
+  legend: learners read marker and name. In an exercise (the `material` of a `matching`, `pairsFrom: material`) it has
+  `legend: false`: only markers show, and learners name the parts. In both, `alt` describes the whole figure and names
+  every marker with its part, even if that gives away the answer of a labelling task: a drawing with markers cannot be
+  described without its parts.
 - `self-test`: short unchecked check for a recap page (not counted as an exercise). `definition` populates the glossary;
   `timeline` orders dated events earliest first.
 

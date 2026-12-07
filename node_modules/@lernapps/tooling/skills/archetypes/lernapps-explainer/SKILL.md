@@ -11,7 +11,7 @@ page, data files in `src/data/`, images in `src/images/`. The runtime `@lernapps
 from it: pages, navigation, formulas, figures, exercises with feedback, the page without JavaScript and the tutor
 pages. You write a Vue component only where the plan names one.
 
-`create` wrote a placeholder with one chapter, one page and one exercise. Replace it with the planned content. A
+[coding-agent] `create` wrote a placeholder with one chapter, one page and one exercise. Replace it with the planned content. A
 complete chapter to look things up in is `node_modules/@lernapps/app-templates/explainer/src/prozent/`.
 
 ## A page
@@ -75,7 +75,7 @@ A new page is listed in `pages` of its `chapter.yaml`, a new chapter in `chapter
 
 ## Before the first page
 
-These fail the build or the check most often. Each line says what to write instead.
+These fail the build or `lernapps check` (`validate.mjs`) most often. Each line says what to write instead.
 
 - **A text with `: ` or a comma.** YAML reads `info: 12 % ist der Prozentsatz: Er sagt …` as a map, and a comma ends
   a value inside `{ … }` or `[ … ]`. Put such a text in double quotes, and write options, mistakes and table rows
@@ -96,9 +96,10 @@ These fail the build or the check most often. Each line says what to write inste
 - **Writing a page through the shell.** A heredoc with an unquoted delimiter replaces `$…` and `\`. Use your file
   tool, or `<<'EOF'`.
 
-These Markdown references hold the complete, generated field types for every block — never read the raw JSON schema
-files. After each page, run `npx vp build`: a problem is one line `file:line: place (language): what to do`. Fix where it
-points, then go on. Before each commit, run `npx vp check --fix`: it formats the YAML, which the commit hook
+These Markdown references hold the complete, generated field types for every block — never read the raw JSON schema files.
+
+[coding-agent] After each page, run `npx vp build`: a problem is one line `file:line: place (language): what to do`. Fix where
+it points, then go on. Before each commit, run `npx vp check --fix`: it formats the YAML, which the commit hook
 otherwise rejects. `npx --no -- lernapps check` runs everything and names the rule of each finding.
 
 ## Read when

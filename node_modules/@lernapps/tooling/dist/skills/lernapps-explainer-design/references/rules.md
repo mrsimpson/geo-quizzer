@@ -1,6 +1,6 @@
 # Explainer rules for planning
 
-The rules a page is planned by. `lernapps check` counts what a number can decide, and the review reads each page
+The rules a page is planned by. `lernapps check` (`validate.mjs`) counts what a number can decide, and the review reads each page
 against the others. A finding names its rule; read that rule's section.
 
 ## Contents
@@ -239,7 +239,8 @@ severity: error
 ```
 
 - A task's figure shows what is given, never the answer. Its caption and `alt` name what is given, not the value
-  to find.
+  to find. The one exception is the `alt` of a `labelled-figure`: it names every marker with its part. The visible
+  figure of a labelling task has no legend (`legend: false`); a figure in a block that explains has one.
 - An exercise component shows nothing before "Prüfen" that answers the task: no counter or live sentence that states
   what is checked, no mark on the right spot. What learners need while they work (how many they marked) is fine
   when the task asks something else.

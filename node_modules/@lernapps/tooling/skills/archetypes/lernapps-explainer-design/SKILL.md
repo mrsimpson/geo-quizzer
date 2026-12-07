@@ -8,7 +8,9 @@ license: MIT
 
 An explainer is chapters of pages that explain a topic, with exercises on every page. You will write its content as
 YAML; the runtime makes navigation, contents, glossary, the tutor pages and other languages from it. What it can and
-cannot do is in the template's README, `node_modules/@lernapps/app-templates/explainer/README.md`: read it first.
+cannot do is in the skill `lernapps-explainer`.
+
+[coding-agent] The template's README, `node_modules/@lernapps/app-templates/explainer/README.md`, says it too: read it first.
 
 ## Map the content
 
@@ -64,7 +66,7 @@ Per page, one line under "Content method" in the plan:
 ## Read when
 
 - [references/rules.md](references/rules.md): before you write "Content method". The rules a page is planned by and
-  reviewed against: what `lernapps check` counts on a page, how a page starts and ends, figures and controls,
+  reviewed against: what `lernapps check` (`validate.mjs`) counts on a page, how a page starts and ends, figures and controls,
   numbers and mistakes, the story.
 - [references/map-rules.md](references/map-rules.md): when a finding names `prerequisites-in-order`,
   `competencies-on-map`, `one-competency-per-page`, `content-matches-competencies`, `recap-names-competencies` or `recap-no-setting`.

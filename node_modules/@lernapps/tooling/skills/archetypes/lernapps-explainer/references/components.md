@@ -1,4 +1,4 @@
-# Components
+# [coding-agent] Components
 
 - Only for what no block or `generated` can express (label a figure, drag into place). Blocks are readable without
   JS, accessible, tested by construction.

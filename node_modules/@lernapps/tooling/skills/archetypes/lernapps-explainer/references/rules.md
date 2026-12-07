@@ -1,6 +1,6 @@
 # Explainer rules
 
-The rules a finding of the build or of `lernapps check` may name. Read the section of the rule the finding names.
+The rules a finding of the build or of `lernapps check` (`validate.mjs`) may name. Read the section of the rule the finding names.
 The rules for planning pages, figures and the place on the learning map are in skill `lernapps-explainer-design`
 (`references/rules.md`); those for questions in skill `lernapps-content-questions`; those for components in
 [components.md](components.md).
@@ -36,7 +36,7 @@ The runtime owns rendering, so that every explainer stays accessible, readable w
   tests in `src/components/`. Any other file in `src/` fails the build.
 - `src/main.ts`, `index.html`, `e2e/explainer.e2e.ts` and the configuration stay as generated (`keep-the-preset`).
 - What the notation cannot express goes under "Where I had to guess" in the plan. Never code around the runtime, and
-  never change it in `node_modules`.
+  never change it.
 
 ## `explainer-content-valid`: The content validates
 

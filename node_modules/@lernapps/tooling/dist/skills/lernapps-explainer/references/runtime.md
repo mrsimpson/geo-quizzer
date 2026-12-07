@@ -10,7 +10,7 @@ in the template's README.
   `src/prozent/prozentwert.yaml:12: blocks[0].blocks[1].text: a Markdown heading ("Regel"); use a section block with the title "Regel"`.
   Fix where it points.
 
-## A runtime test fails
+## [coding-agent] A runtime test fails
 
 - The tests come from the runtime (`e2e/explainer.e2e.ts`) and run in `lernapps check`: every page in every language
   without JavaScript, and with it one exercise of each type per page.
