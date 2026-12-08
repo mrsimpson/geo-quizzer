@@ -50,7 +50,7 @@ How to write strand, competencies, recap pages and `ahead` in YAML:
 
 Per page, one line under "Content method" in the plan:
 
-1. Opening: a first, easy task learners act on in the first blocks, before the explanation, with the reason for its answer.
+1. Opening: a first task learners act on in the first blocks, before the explanation; the page gives its answer.
 2. Change: which activities alternate (look, do, read); never a long text run.
 3. Reward: what learners made or can do now, not only "Richtig"; a chapter ends with a look back.
 4. Story: how the concern shows on this page (a scene, messages, a case) and what comes next; none, none.

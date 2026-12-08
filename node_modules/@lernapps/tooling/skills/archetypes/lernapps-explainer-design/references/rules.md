@@ -147,6 +147,7 @@ Recognising what the page showed is not yet knowing it. Learners need to use it 
 - A page's exercises go from easy to harder: first recognise or repeat what the page showed, then apply it with other
   values, then in a new situation (another context, a word problem, the reverse question).
 - A `generated` exercise counts by the range of its tasks; one kind of task alone is one level.
+- Even the easiest needs the page (`exercise-needs-the-page`).
 
 ### `explainer-honest-headings`: Headings say what the section does
 
@@ -245,6 +246,7 @@ severity: error
   what is checked, no mark on the right spot. What learners need while they work (how many they marked) is fine
   when the task asks something else.
 - Neither the task's text nor its caption repeats an option.
+- A labelling task asks what the page taught, not what the picture shows.
 
 ## Numbers, mistakes and sources
 

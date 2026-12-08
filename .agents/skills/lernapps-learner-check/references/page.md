@@ -17,8 +17,9 @@ For each figure, model and component, answer: What is the whole? What do its par
 change, and what stays the same? How does that lead to what the page says? What do I enter afterwards? Then: Does the
 page start from something I know? Does it explain each word where it first needs it? Does the text name only what the
 page has? Does anything give the answer away before "Prüfen"? Does it talk to me as someone of my age? Where did I
-read the same thing twice? Where did I want to skip ahead? Where did I do more than tick?
+read the same thing twice? Where did I want to skip ahead? Where did I do more than tick? Which exercise could I
+solve without the page?
 
-Report, short: per figure or component the questions it leaves open, quoting the page; every place where you were
-stuck or guessed, with what you did; nothing else.
+Report, short: per figure or component the questions it leaves open, quoting the page; every exercise I solved
+without the page, quoted; every place where you were stuck or guessed, with what you did; nothing else.
 ```

@@ -16,6 +16,7 @@ license: MIT
   options say.
 - Never guess an address. Never fill a fact from memory.
 - Link resolution is the check's job: no scraper, script or API loop over the links.
+- Solvable without the page? Rewrite it (`exercise-needs-the-page`).
 
 ## `quiz-bank-valid`: The question bank validates
 
