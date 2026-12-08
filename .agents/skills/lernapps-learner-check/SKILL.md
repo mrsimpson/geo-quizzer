@@ -1,6 +1,6 @@
 ---
 name: lernapps-learner-check
-description: Use in Code of a lernapps.net app when a task asks for the learner check of the pattern page or for the whole-app check, and again after a change to a shared component. How a sub-agent, or you, uses the app in the browser as a learner of its grade, with the brief to send and what to do with the report.
+description: Use in Code of a lernapps.net app when a task asks for the learner check of the pattern page, the whole-app check or the subject check, and again after a change to a shared component. How a sub-agent, or you, uses the app in the browser as a learner of its grade, with the brief to send and what to do with the report.
 license: MIT
 ---
 
@@ -9,12 +9,13 @@ license: MIT
 A check proves that the rules hold. It cannot tell where a learner gets stuck: a figure whose marks nobody explained,
 a word used before its page, an exercise that gives its answer away. Someone has to use the app as a learner does.
 
-## The two checks
+## The checks
 
 | Check | When | Brief |
 |---|---|---|
 | One page | the pattern page, before you show it to the creator; again after a change to a shared component | [references/page.md](references/page.md) |
 | The whole app | once, at the end of Code, when every page exists | [references/whole-app.md](references/whole-app.md) |
+| The subject | with each of the two, by a second sub-agent | [references/subject.md](references/subject.md) |
 
 ## Steps
 

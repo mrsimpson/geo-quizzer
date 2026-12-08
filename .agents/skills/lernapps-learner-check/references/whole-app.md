@@ -16,6 +16,6 @@ Report, short, per page where it applies, quoting the page and the sentence: Doe
 taught, and name that page rightly? Does it end with the step the next page takes up? Is every word, term and number
 used only after the page that introduced it? Is what one page tells (a name, a number, a rule) the same on every other
 page? Does the story go on with the same places and things? Are its people introduced where they first appear (who,
-how old, where), the same on every page, in the text and where a picture shows them? Where did I get stuck, or read the
-same thing again?
+how old, where), the same on every page, in the text and where a picture shows them? Which exercises need no
+page? Do they get harder towards the end? Where did I get stuck, or read the same thing again?
 ```
