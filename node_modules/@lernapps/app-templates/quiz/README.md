@@ -16,7 +16,7 @@ A quiz about things to know: one page of questions with options, feedback on eve
 - German, plus English: a page per language.
 - Optionally keeps the last score on the learner's device.
 - Content in a question, between its text and its answers (`material`): prose, a formula, a figure, a labelled
-  figure, a table, a quotation, code. A figure is your own image in `src/images/` with its source and licence (one per
+  figure, a table, a quotation, code. A figure is your own image in `src/images/` with its source, author and licence (one per
   language if needed), or drawn from numbers. Every figure has an alternative text and a caption.
 
 ## What it cannot do

@@ -71,6 +71,7 @@ flowchart TB
         bb-runtime-texts["Runtime texts"]
         bb-sql-engine["SQL engine"]
         bb-spreadsheet["Spreadsheet"]
+        bb-model-viewer["3D model viewer"]
     end
     bb-explainer-content["Content"]
     bb-explainer-data["Data files"]
@@ -103,6 +104,7 @@ flowchart TB
     bb-tutor-handoff -->|"if-exercise-logic"| bb-explainer-components
     bb-tutor-handoff -->|"if-task-numbers"| bb-task-numbers
     bb-video -->|"if-runtime-texts"| bb-runtime-texts
+    bb-model-viewer -->|"if-archetype-content"| bb-explainer-content
     bb-video -->|"if-device-storage"| bb-tooling
     bb-shell -->|"if-feedback-mode"| bb-feedback-mode
     bb-build -->|"if-diff-mode"| bb-diff-mode
@@ -303,6 +305,22 @@ parent: bb-archetype-runtime
 path: runtime/explainer/engines
 technology: DuckDB-WASM, Vue
 requires: if-vue-component
+:::
+```
+
+### 3D model viewer
+
+Built. Only in an app whose labelled figure names a 3D model (`dec-labelled-figure-3d`): it checks the models and the
+parts the labels name at build, and shows a model in place of its figure's image after the learner's click.
+
+```arc42
+:::building-block
+id: bb-model-viewer
+title: 3D model viewer
+parent: bb-archetype-runtime
+path: runtime/explainer/model
+technology: three.js
+requires: if-archetype-content
 :::
 ```
 

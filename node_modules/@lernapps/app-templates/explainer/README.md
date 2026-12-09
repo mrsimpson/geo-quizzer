@@ -6,7 +6,7 @@ Chapters of pages that explain a topic, with exercises on every page. Every page
 
 - Text, formulas (also chemistry), drawn figures, tables, timelines, definitions with a glossary, quotes, code, and
   boxes for worked examples and hints.
-- Your own images with source and licence. An image with words in it can have one file per language:
+- Your own images with source, author and licence. An image with words in it can have one file per language:
   `image: { de: images/plan-de.svg, en: images/plan-en.svg }`. Figures can have numbered labels.
 - YouTube videos behind two clicks. Before the click, the page shows a link with title and channel and a note on
   privacy, and loads nothing from YouTube or Google. "Video abspielen" loads the player from youtube-nocookie.com.
@@ -24,7 +24,11 @@ Chapters of pages that explain a topic, with exercises on every page. Every page
   The recording stays in the browser's memory; it is not stored and not sent.
 - The audio files are MP3s in `src/audio/`. The audio skill (`lernapps-audio`) makes them and marks them as
   AI-generated. The build stops when a file lacks that mark. The player shows a small "KI" label.
-- A page "Medienübersicht" (`medien/`) lists every image, audio file and video with credit, licence and use.
+- A page "Medienübersicht" (`medien/`) lists every image, audio file and video with credit, licence and use. For an
+  image it shows author, source and licence as written in the content. The build notes a CC licence with attribution
+  without `author`, and a `licence` that is no SPDX identifier.
+- A table wider than the screen scrolls sideways. A short note and a shadow show that it goes on. The build notes a
+  table that hardly fits a phone.
 - Generated exercises (`generated`): each task draws new numbers or records, with typical mistakes, a hint and the
   way to the solution. They can use roots, powers, trigonometry and chemical formulas from a data file. The build
   tests them over fixed seeds. Without JavaScript, three worked tasks show with their solutions. How to write them is

@@ -224,6 +224,9 @@ export interface AudioFile {
   meta: AudioMeta;
 }
 
+export type { ModelFile } from "./model/files.ts";
+import type { ModelFile } from "./model/files.ts";
+
 export interface Site {
   app: App;
   chapters: readonly Chapter[];
@@ -231,6 +234,8 @@ export interface Site {
   data: Readonly<Record<string, readonly DataRecord[]>>;
   /** The bundled images that blocks use, by their path from src/ (images/<name>), with the file's absolute path. */
   images: ReadonlyMap<string, string>;
+  /** The 3D models of src/models/, by their path from src/ (models/<name>.glb), with their credits. */
+  models?: ReadonlyMap<string, ModelFile>;
   /** The audio files of src/audio/, by their path from src/ (audio/<name>.mp3). */
   audio: ReadonlyMap<string, AudioFile>;
   /** Each vue-component block, with its component and where it is. */

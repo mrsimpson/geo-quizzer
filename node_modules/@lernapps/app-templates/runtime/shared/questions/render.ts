@@ -89,17 +89,26 @@ function controls(question: Question, { t }: Words, format: Format, describe?: D
         `</label>`,
       ].join(" ");
     case "ordering": {
-      const places = question.items
-        .map((_item, place) => `<option value="${place}">${t("place", { place: place + 1 })}</option>`)
-        .join("");
+      // the entries as a list the learner arranges: a handle to drag, buttons to move; the controls show once the
+      // engine makes them live (startQuestion), so that a page without JavaScript reads as a plain list
+      const live = (label: string, params: Record<string, string>, className: string, text: string, move = "") =>
+        `<button type="button" class="${className}"${move} aria-label="${escape(t(label as keyof QuestionMessages, params))}" hidden>${text}</button>`;
       return [
-        `<p class="question-hint">${t("orderHint")}</p>`,
-        `<ul class="question-pairs">`,
-        ...mixed(question.items.length, question.id).map(
-          (index) =>
-            `<li><label><span>${format(question.items[index] ?? "")}</span> <select name="${name}-${index}" data-item="${index}"><option value="">${t("choose")}</option>${places}</select></label></li>`,
-        ),
-        `</ul>`,
+        `<p class="question-hint">${t("orderHint")} <span class="question-order-how" hidden>${t("orderHow")}</span></p>`,
+        `<ol class="question-order">`,
+        ...mixed(question.items.length, question.id).map((index) => {
+          const item = { item: literalText(question.items[index] ?? "") };
+          return [
+            `<li data-item="${index}">`,
+            live("moveHandle", item, "question-handle", "⠿"),
+            `<span class="question-order-text">${format(question.items[index] ?? "")}</span>`,
+            live("moveUp", item, "question-move", "▲", ' data-move="-1"'),
+            live("moveDown", item, "question-move", "▼", ' data-move="1"'),
+            `</li>`,
+          ].join("");
+        }),
+        `</ol>`,
+        `<p class="question-order-status question-sr" role="status"></p>`,
       ].join("\n");
     }
     case "matching": {

@@ -17,6 +17,7 @@ import { createStorage } from "@lernapps/tooling/storage";
 import de from "./messages/de.json" with { type: "json" };
 import en from "./messages/en.json" with { type: "json" };
 import { startQuestion } from "../shared/questions/engine.ts";
+import { watchTables } from "../shared/blocks/table-client.ts";
 import { isCorrect, questionId, shuffled, type Answer } from "../shared/questions/question.ts";
 import { solutionId, type QuizData } from "./quiz.ts";
 
@@ -113,6 +114,8 @@ export function startQuiz(root: Document = document): void {
   const dataElement = root.getElementById("quiz-data");
   const main = root.getElementById("quiz");
   if (!dataElement || !main) return;
+  // a table wider than the column says so; a question shown later is measured when it shows (lernapps/apps#417)
+  watchTables(main);
   const { quiz, storage: storageName, lang = "de" } = JSON.parse(dataElement.textContent ?? "{}") as QuizData;
   const t = translator(BY_LANGUAGE[lang] ?? de);
   const storage = storageName === undefined ? undefined : createStorage(storageName);

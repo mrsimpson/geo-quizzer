@@ -478,6 +478,7 @@ export function questionDetails(
       // without the app's files, no image exists
       imageExists: app?.imageExists ?? (() => false),
       ...(app?.onLink === undefined ? {} : { onLink: app.onLink }),
+      ...(app?.modelNodes === undefined ? {} : { modelNodes: app.modelNodes }),
     });
     for (const problem of found) problems.push({ ...problem, path: ["material", ...problem.path] });
   }

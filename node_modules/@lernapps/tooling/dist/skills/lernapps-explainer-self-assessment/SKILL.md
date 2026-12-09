@@ -79,9 +79,8 @@ selfAssessment:
 
 ## Check
 
-- Build and `lernapps check` (`validate.mjs`): one line per problem (the hint on the size of a step names its file and place), e.g.
-  `src/prozent/chapter.yaml:9: selfAssessment.pages[0].exercises[0]: /prozent/prozentwert/#prozent-raten names no exercise of src/prozent/prozentwert.yaml; …`.
-  Fix where it points.
+- Build and `lernapps check` (`validate.mjs`): one line per problem; fix where it points. What the messages mean:
+  [references/build.md](references/build.md).
 - [coding-agent] Do one run yourself in `npm run dev` at `/einschaetzung/`, and one at `/<chapter>/einschaetzung/?via=tutor`: it
   ends in "Zurück zum Tutor". For each exercise: no "oben", "im Beispiel" or other
   reference to its page; its figure shows with it; the task is the whole question. For each content page asked: one
@@ -91,9 +90,6 @@ selfAssessment:
 ## Gotchas
 
 - An exercise renamed or moved → change its reference in the same commit.
-- `einschaetzung` is reserved: no chapter or page may have that id.
-- A recap page (`recap`) is never part of a self-assessment, whatever exercises it has (at most two).
-- Never `selfAssessment` in `src/app.yaml` (build problem): the app's comes from the chapters.
 - Nothing about a real learner in any file (`no-learner-data-in-texts`).
 
 ## Exact fields
