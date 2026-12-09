@@ -34,12 +34,30 @@ export async function giveAnswer(page: Page, item: Question, answer: Answer): Pr
     case "number":
       await form.locator("input").fill(String(answer));
       break;
-    case "ordering":
+    case "ordering": {
+      if (typeof answer !== "object") throw new Error(`${item.id}: an ordering answer is a list`);
+      // arranges the list as a learner does, with the buttons: each entry up to its place, the first place first; a list
+      // left as shown is no answer, so an arrangement that is the shown order takes one move down and up
+      const shown = await form.locator(".question-order > li").first().getAttribute("data-item");
+      const wiggle = form.locator(`.question-order > li[data-item="${shown}"]`);
+      await wiggle.locator('[data-move="1"]').click();
+      await wiggle.locator('[data-move="-1"]').click();
+      for (let place = 0; place < answer.length; place++) {
+        const entry = form.locator(`.question-order > li[data-item="${answer.indexOf(place)}"]`);
+        const up = entry.locator('[data-move="-1"]');
+        while (
+          (await up.isEnabled()) &&
+          (await entry.evaluate((li) => [...li.parentElement!.children].indexOf(li))) > place
+        ) {
+          await up.click();
+        }
+      }
+      break;
+    }
     case "matching": {
-      if (typeof answer !== "object") throw new Error(`${item.id}: an ${item.type} answer is a list`);
-      const key = item.type === "ordering" ? "item" : "left";
+      if (typeof answer !== "object") throw new Error(`${item.id}: a matching answer is a list`);
       for (const [index, value] of answer.entries()) {
-        await form.locator(`select[data-${key}="${index}"]`).selectOption(String(value));
+        await form.locator(`select[data-left="${index}"]`).selectOption(String(value));
       }
       break;
     }

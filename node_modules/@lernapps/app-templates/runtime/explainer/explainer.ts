@@ -28,6 +28,7 @@
 import { moveFocus } from "@lernapps/tooling/a11y";
 import { createSettings, createStorage, type SettingScope } from "@lernapps/tooling/storage";
 import { startQuestion } from "../shared/questions/engine.ts";
+import { watchTables } from "../shared/blocks/table-client.ts";
 import { renderQuestion } from "../shared/questions/render.ts";
 import { fractionHtml } from "../shared/text/fraction.ts";
 import { questionId } from "../shared/questions/question.ts";
@@ -132,6 +133,7 @@ function startGenerated(
         : `<details class="explainer-hint"><summary>${escape(texts.hint)}</summary><p>${hint}</p></details>`,
     ].join("\n");
     live.hidden = false;
+    watchTables(live);
     const item = live.querySelector<HTMLElement>(`#${questionId(question)}`);
     if (item) {
       const shown = number;
@@ -805,6 +807,8 @@ function startTutor(root: Document, data: TutorData, choice: WayChoice): void {
 export function startExplainer(root: Document = document, signal?: AbortSignal): void {
   root.documentElement.classList.add("explainer-js");
   const main = root.querySelector<HTMLElement>("main");
+  // a table wider than the column says so (lernapps/apps#417)
+  watchTables(root);
   const tutor = tutorData(root);
   const progress = new Progress();
   // a self-assessment a tutor opened has its own "Zurück zum Tutor", with its result (assessment-client.ts)

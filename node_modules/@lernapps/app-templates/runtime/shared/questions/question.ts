@@ -329,6 +329,18 @@ export function wrongReasons(question: Question, answer: Answer): { option?: str
 }
 
 /**
+ * What the feedback of a question that may be tried again says about the wrong `answer`: the reasons of wrongReasons,
+ * but of a multiple choice at most the first (the background of one wrong option chosen, or the hint). The background
+ * of each wrong option chosen would tell the others as right: with every option ticked, the feedback would name each
+ * wrong one, and the solution would be given away after the first try (lernapps/apps#417). The feedback says what
+ * else is open without naming an option (the engine's checkEachChoice).
+ */
+export function retryReasons(question: Question, answer: Answer): { option?: string; text: string }[] {
+  const reasons = wrongReasons(question, answer);
+  return question.type === "multiple-choice" ? reasons.slice(0, 1) : reasons;
+}
+
+/**
  * For each pair of a matching question, whether the learner's answer matches it, and for each item of an ordering
  * question, whether it has its place: what a retry may mark without giving the right entry or place away. None for
  * another question type or an answer of the wrong shape.

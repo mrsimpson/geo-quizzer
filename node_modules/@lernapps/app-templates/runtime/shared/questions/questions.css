@@ -251,11 +251,183 @@
   margin: 0.25rem 0 0;
 }
 
+/* The entries of an ordering: a handle to drag, the place, the text, two buttons to move (order.ts). The place is a
+   counter, so it follows the list as the learner arranges it. */
+.question-order {
+  position: relative;
+  list-style: none;
+  margin: 0 0 0.75rem;
+  padding: 0;
+  display: grid;
+  gap: 0.5rem;
+  counter-reset: place;
+}
+
+.question-order > li {
+  position: relative;
+  z-index: 1;
+  counter-increment: place;
+  display: grid;
+  grid-template-columns: auto auto minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.375rem 0.5rem;
+  border: 1px solid var(--page-border);
+  border-radius: 0.375rem;
+  background: var(--page-background);
+}
+
+/* without JavaScript there are no handle and buttons: the place and the text */
+.question-order > li::before {
+  content: counter(place) / "";
+  grid-column: 2;
+  grid-row: 1;
+  display: grid;
+  place-items: center;
+  width: 1.75rem;
+  height: 1.75rem;
+  border-radius: 999px;
+  background: var(--page-surface);
+  border: 1px solid var(--page-border);
+  font-size: 0.9rem;
+  font-weight: 700;
+}
+
+.question-order-text {
+  grid-column: 3;
+  grid-row: 1;
+  min-width: 0;
+}
+
+.question .question-handle,
+.question .question-move {
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  padding: 0;
+  line-height: 1;
+}
+
+.question .question-handle[hidden],
+.question .question-move[hidden] {
+  display: none;
+}
+
+.question .question-handle {
+  grid-column: 1;
+  grid-row: 1;
+  border-color: transparent;
+  background: transparent;
+  color: var(--page-muted);
+  cursor: grab;
+  /* a finger on the handle drags the entry; it does not scroll the page */
+  touch-action: none;
+}
+
+.question .question-move {
+  border-color: var(--page-border);
+  background: var(--page-background);
+  color: var(--page-text);
+}
+
+.question .question-move:hover:not(:disabled) {
+  background: var(--page-surface);
+}
+
+.question .question-move:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+
+.question .question-move[data-move="-1"] {
+  grid-column: 4;
+  grid-row: 1;
+}
+
+.question .question-move[data-move="1"] {
+  grid-column: 5;
+  grid-row: 1;
+}
+
+.question-order > li.question-order-dragging {
+  z-index: 2;
+  scale: 1.02;
+  border-color: var(--page-accent);
+  background: var(--page-surface);
+  box-shadow: 0 8px 20px rgb(0 0 0 / 0.28);
+  user-select: none;
+}
+
+.question-order > li.question-order-dragging .question-handle {
+  cursor: grabbing;
+}
+
+.question-order-slot {
+  position: absolute;
+  left: 0;
+  right: 0;
+  z-index: 0;
+  border: 2px dashed var(--page-accent);
+  border-radius: 0.375rem;
+  background: var(--page-surface);
+  pointer-events: none;
+}
+
+.question-order > li.question-order-moved {
+  animation: question-order-flash 0.6s;
+}
+
+@keyframes question-order-flash {
+  from {
+    background: var(--page-surface);
+    border-color: var(--page-accent);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .question-order > li.question-order-moved {
+    animation: none;
+  }
+}
+
+@media (max-width: 24rem) {
+  .question-order > li {
+    gap: 0.25rem;
+    padding: 0.25rem;
+  }
+
+  .question .question-handle,
+  .question .question-move {
+    width: 2.5rem;
+  }
+}
+
+/* what only a screen reader reads (the live region of an ordering, the mark of a wrong place) */
+.question-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
 /* A pair that a matching answer got wrong, or an item an ordering put in the wrong place, while it may be tried again
    (engine.ts): marked by colour and a sign, and
    for a screen reader by aria-invalid. */
 .question-pairs li.question-pair-wrong select {
   border: 2px solid var(--page-wrong);
+}
+
+.question-order > li.question-pair-wrong {
+  border: 2px solid var(--page-wrong);
+}
+
+.question-order > li.question-pair-wrong .question-order-text::after {
+  content: " ✗" / "";
+  color: var(--page-wrong);
+  font-weight: 700;
 }
 
 .question-pairs li.question-pair-wrong label::after {

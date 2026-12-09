@@ -14,7 +14,7 @@ import { createStorage } from "@lernapps/tooling/storage";
 import { startOpenTask, type OpenTaskResult } from "./open-task.ts";
 import { startLanguageTask, type LanguageTaskResult } from "./language-task.ts";
 import { withLanguage, withNeeds, type NeedsChoice } from "./needs.ts";
-import { readAnswer } from "../shared/questions/engine.ts";
+import { readAnswer, startOrderingIn } from "../shared/questions/engine.ts";
 import { renderQuestion } from "../shared/questions/render.ts";
 import { isComplete, isCorrect, shuffled, type Question } from "../shared/questions/question.ts";
 import {
@@ -207,6 +207,8 @@ export function startAssessment(root: Document, ways: TutorWays): void {
       if (exercise.kind === "question") {
         place.querySelector("form")?.reset();
         mix(place, exercise.question);
+        // an ordering: mixed anew and unanswered, as a form's reset does for the other types
+        startOrderingIn(place, lang, true);
         live.set(item.key, { question: exercise.question });
         continue;
       }
@@ -248,6 +250,7 @@ export function startAssessment(root: Document, ways: TutorWays): void {
       if (target)
         target.innerHTML = renderQuestion(question, { lang, textHtml: taskText(spec, task, lang, templates) });
       mix(place, question);
+      startOrderingIn(place, lang);
       live.set(item.key, {
         question,
         number,

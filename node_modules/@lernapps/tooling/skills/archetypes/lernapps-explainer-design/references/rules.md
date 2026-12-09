@@ -1,15 +1,6 @@
 # Explainer rules for planning
 
-The rules a page is planned by. `lernapps check` (`validate.mjs`) counts what a number can decide, and the review reads each page
-against the others. A finding names its rule; read that rule's section.
-
-## Contents
-
-- **What a page holds:** `topic-has-exercises`, `explainer-text-load`, `explainer-repetition`, `explainer-interaction`, `explainer-page-variety`, `explainer-visual`, `prefer-built-in-block`
-- **How a page teaches:** `explainer-page-goal`, `explainer-learner-start`, `explainer-one-step`, `explainer-exercise-progression`, `explainer-honest-headings`, `explainer-age-appropriate`, `explainer-story-carries`
-- **Figures and controls:** `explainer-representation-explained`, `explainer-control-purpose`, `explainer-text-figure-agree`, `explainer-figure-hides-answer`
-- **Numbers, mistakes and sources:** `explainer-plausible-numbers`, `explainer-mistakes-diagnosed`, `explainer-steps-explain`, `explainer-quote-sourced`
-- The rules for the place on the learning map: [map-rules.md](map-rules.md)
+The rules a page is planned by. The review reads each page against them; a finding names its rule.
 
 ## What a page holds
 
@@ -27,63 +18,6 @@ severity: error
   no exercise; one or two to check what it repeats are fine, three are not. A page that practises is no recap page:
   give it `competencies`.
 
-### `explainer-text-load`: A page is not mostly text
-
-```rule
-id: explainer-text-load
-scope: tooling
-severity: hint
-```
-
-- At most 350 words to read and 350 in tasks and feedback on a page, at most 4 text blocks in a row, and a figure,
-  table or exercise within the first 4 blocks.
-- A reading text (Lesestück) the page is about is no explainer text. Put the comment line `# reading-text` directly above
-  its block, or above a section for every block in it; it then counts apart, with its own limit of 600 words. The
-  comment is no field: the runtime ignores it.
-
-### `explainer-repetition`: Each thing once
-
-```rule
-id: explainer-repetition
-scope: tooling
-severity: hint
-```
-
-- Not more than 10 phrases of five words said by two text blocks of a page, or by two exercises of one type.
-  Repeating in another part (text, then task, then table) is a way to teach: do it on purpose, to deepen it differently.
-
-### `explainer-interaction`: Learners do more than tick
-
-```rule
-id: explainer-interaction
-scope: tooling
-severity: hint
-```
-
-- At least four exercises on a page (a component counts), not three quarters or more guessable choices (single choice,
-  multiple choice, true or false) without a component, and not all of one kind.
-
-### `explainer-page-variety`: Pages do not all practise alike
-
-```rule
-id: explainer-page-variety
-scope: tooling
-severity: hint
-```
-
-- From four pages on, no one set of exercise kinds on half of the pages or more.
-
-### `explainer-visual`: Something to look at
-
-```rule
-id: explainer-visual
-scope: tooling
-severity: hint
-```
-
-- At least half of the pages have something to look at besides tables and text: a figure, formula, code, quote, timeline,
-  video or component.
-
 ### `prefer-built-in-block`: A component only where no block fits
 
 ```rule
@@ -93,6 +27,15 @@ severity: hint
 ```
 
 - Built-in blocks and exercises first. A component only for what none can express; say why in the plan.
+
+`lernapps check` (`validate.mjs`) counts on each page (the full rules: skill `lernapps-explainer`, `references/rules.md`):
+
+- `explainer-text-load`: at most 350 words to read and 350 in tasks and feedback, at most 4 text blocks in a row, a
+  figure, table or exercise within the first 4 blocks; a reading text counts apart (600 words).
+- `explainer-interaction`: at least four exercises, not three quarters or more guessable choices, not all of one kind.
+- `explainer-repetition`: each thing once; repeat on purpose in another form (text, task, table) to deepen it.
+- `explainer-page-variety`: from four pages on, no one set of exercise kinds on half of the pages or more.
+- `explainer-visual`: half of the pages or more have a figure, formula, code, quote, timeline, video or component.
 
 ## How a page teaches
 

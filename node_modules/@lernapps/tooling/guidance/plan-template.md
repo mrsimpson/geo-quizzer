@@ -1,13 +1,9 @@
 ---
 # Read by the hooks, the review, the evals. Schema: @lernapps/tooling/guidance/plan-front-matter.v1.schema.json
-# Written by `lernapps plan` and the hooks. Never change a key or a value by hand.
-# Archetype, null until chosen in Explore. Allowed values: explainer, interactive, quiz.
+# Written by `lernapps plan` and the hooks: never change a key or a value by hand.
 archetype: null
-# Current phase. Allowed values: explore, plan, code, commit.
 phase: explore
-# prePushFailures: failed pre-push runs, written by the hook.
 prePushFailures: 0
-# failedChecks: failed rules and runs, written by lernapps check and the hooks.
 failedChecks: {}
 ---
 
@@ -15,7 +11,6 @@ failedChecks: {}
 
 <!--
 For you, the assistant. The process is in AGENTS.md; this plan holds the method.
-- `npx --no -- lernapps plan next` prints the task to do now, `plan done` ticks it and prints the next one.
 - You write only below Goal, Key decisions, Notes, Answers, Entry draft, Content method and Retrospective, in the
   creator's language. Delete the comment of a section once the section is filled.
 - Work on the branch `work`, locally: push nothing before Commit.
@@ -46,19 +41,14 @@ For you, the assistant. The process is in AGENTS.md; this plan holds the method.
 
 - [ ] Check the start: the folder `.agents/skills/lernapps-app` exists (else stop and tell the creator that the folder
       was not started with `init`), and `git branch --show-current` prints `work` (else `git switch -c work`).
-- [ ] Load skill `lernapps-app`. Tell the creator in two sentences what a lernapps app is and where it will live: at
-      their own address, free and public, and once listed as a copy on lernapps.net. Say that the technical part
-      (GitHub) comes at the end and that you do it.
+- [ ] Load skill `lernapps-app`. Tell the creator in two sentences what a lernapps app is and where it will live,
+      and that you do the technical part (GitHub) at the end.
 - [ ] Interview: ask the topics "Goal" and "Learners" of "Answers".
-- [ ] Load skill `lernapps-map-assignment` and read the learning map of the subject as it says. The creator brings
-      the content themselves (material, a word list, the pages): note under "Notes" which competencies of the map it
-      covers. Else write the skill's assignment, with its story; the creator's yes answers the topics Content and
-      Amount. A subject without a map: skip this task and say so.
+- [ ] Load skill `lernapps-map-assignment` and do what it says: the map's competencies under "Notes", or its
+      assignment. A subject without a map: skip this task and say so.
 - [ ] Load skill `lernapps-exercise-patterns` and read its reference for the subject. Note under "Notes" how learners
       will practise what the goal names.
-- [ ] Choose the archetype as skill `lernapps-app` says: read the README of each archetype in question, then tell the
-      creator in plain words what the chosen one can and cannot do. Write the archetype and its reason under "Key
-      decisions".
+- [ ] Choose the archetype as skill `lernapps-app` says. Write it and its reason under "Key decisions".
 - [ ] Run `npx --no -- lernapps skills --archetype <name>` with the chosen archetype. It installs the archetype's
       skills and adds the archetype's tasks to this plan.
 <!-- archetype: explore -->
@@ -96,7 +86,7 @@ For you, the assistant. The process is in AGENTS.md; this plan holds the method.
 
 <!--
 - Map the confirmed content onto the archetype. No new content questions: a gap in the content goes back to Explore.
-- The creator confirms the plan in one read. After the yes you work on your own.
+- The creator confirms the plan in one read.
 -->
 
 ### Tasks
@@ -126,9 +116,6 @@ checks and what it cannot; how a later agent adds a chapter. It becomes the cont
 <!--
 - Build the app, locally on `work`, on your own. After each task: `plan done`, then one commit with the work and this
   plan. The hooks check each commit; a failing check is fixed from its message, as skill `lernapps-cli` says.
-- What you cannot decide: choose, write it under "Key decisions" with "(guess)", go on.
-- The creator asks for a change: say your reading in one sentence first, then change every place it holds for
-  (`feedback-applied-everywhere`).
 -->
 
 ### Tasks
@@ -163,14 +150,12 @@ checks and what it cannot; how a later agent adds a chapter. It becomes the cont
 ### Tasks
 
 <!-- archetype: commit-start -->
-- [ ] Load skill `lernapps-github`. Set up the repository and Pages as it says. Ask for the repository's name and
-      every click only the creator can make, in one message.
+- [ ] Load skill `lernapps-github`. Set up the repository and Pages as it says.
 - [ ] Push `work`, open the preview pull request and see its checks to green, as skill `lernapps-github` says.
 - [ ] **Checkpoint:** publish. Show what the app does and the preview link from the comment "Vorschau der App". Ask
       whether it may go online. Stop and wait for the yes.
-- [ ] Load skill `lernapps-commit`. Publish as skill `lernapps-github` says: `work` into `main` as one squash commit,
-      the run of `Pages` watched to its end.
-- [ ] Open the address the job `deploy` printed and confirm that the app shows. Never use a derived address.
+- [ ] Load skill `lernapps-commit`. Publish as skill `lernapps-github` says, and confirm at the address it names that
+      the app shows.
 - [ ] Load skill `lernapps-listing`. Write the entry under "Entry draft" as it says, with the creator's answer to
       "Finding the app".
 - [ ] Fill the retrospective.

@@ -88,8 +88,6 @@ These fail the build or `lernapps check` (`validate.mjs`) most often. Each line 
 - **`generated`.** No mistake may give the same number as the answer for any drawn values: narrow the range of
   `given` until it cannot. Keep the answer within the decimals its format allows (`where: ["decimals(…) <= 2"]`).
   Placeholders have two braces: `{{G}}`.
-- **Text load.** At most 350 words to read on a page and at most 4 text blocks in a row; something to look at or do
-  within the first 4 blocks (`explainer-text-load`).
 - **Width.** A table with more than three columns and a long formula overflow at 360 px: split the table, break the
   formula into steps.
 - **A formula in `matching`.** A side that is only a formula has no name for a screen reader: add a word to it.

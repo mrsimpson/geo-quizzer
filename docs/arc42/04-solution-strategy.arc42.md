@@ -1,6 +1,6 @@
 # Solution Strategy
 
-<!-- From @lernapps/app-templates 0.38.0 (the generic part and the interactive extension): lernapps update replaces this file except the app sections, between <!-- app: begin … --> and <!-- app: end … -->, which hold the app's own architecture. -->
+<!-- From @lernapps/app-templates 0.41.0 (the generic part and the interactive extension): lernapps update replaces this file except the app sections, between <!-- app: begin … --> and <!-- app: end … -->, which hold the app's own architecture. -->
 
 Fixed where it makes the rules checkable, free where the learning happens. A fixed frame of runtime and tooling
 surrounds the archetype's part, and the app does not change the frame. For the quiz and the explainer, the runtime

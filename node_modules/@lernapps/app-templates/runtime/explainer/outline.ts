@@ -36,6 +36,11 @@ export interface PageOutline {
   sections: { id: string; title: string }[];
   formulas: number;
   figures: string[];
+  /**
+   * The labelled figures with a 3D model on the page itself (not in an exercise's material), in order: the nodes of their
+   * labels. Each shows its image until the click loads the model (dec-labelled-figure-3d).
+   */
+  models: { nodes: string[] }[];
   /** The videos, in order: each shows its title, channel and link without JavaScript, its player only after a click. */
   videos: { youtube: string; title: string; channel: string }[];
   /** The vocabulary blocks, in order: how many words, whether the middle column shows, how many have tables of forms. */
@@ -200,6 +205,9 @@ function walk(
       case "labelled-figure":
         into.figures.push(text(block.alt));
         formulas(block.caption);
+        if (block.model !== undefined && site.models?.has(block.model) === true) {
+          into.models.push({ nodes: block.labels.flatMap((label) => (label.node === undefined ? [] : [label.node])) });
+        }
         break;
       case "table":
         for (const cell of [...(block.header ?? []), ...block.rows.flat()]) formulas(cell);
@@ -377,6 +385,7 @@ export function outline(root = "."): Outline {
       sections: [],
       formulas: 0,
       figures: [],
+      models: [],
       videos: [],
       vocabularies: [],
       selfTests: [],
