@@ -3,6 +3,7 @@
 // given as { data: <name> }, the records of src/data/<name>.yaml (withData).
 import { inLanguage, type Text } from "../../shared/languages.ts";
 import { type ComponentInfo, type Field, type PropType } from "../content.ts";
+import { creditLine, markdownOfFile, type TextFile } from "../text-file.ts";
 
 export interface PropProblem {
   path: readonly (string | number)[];
@@ -152,6 +153,127 @@ function dataIn(
     );
   }
   return value;
+}
+
+/** What a reference to a text file gives: the text, the text with its line breaks as Markdown, or its credit as a line. */
+export type TextFileUse = "text" | "markdown" | "credit";
+
+const USES: readonly TextFileUse[] = ["text", "markdown", "credit"];
+
+/** A reference to a text file of src/texts/ (dec-annotated-text-file): { file: <name> }, with `as` for what it gives. */
+export interface TextRef {
+  file: string;
+  as?: TextFileUse;
+}
+
+/** Whether `value` is a reference to a text file: a map of file and, optionally, as. */
+export const isTextRef = (value: unknown): value is TextRef =>
+  typeof value === "object" &&
+  value !== null &&
+  !Array.isArray(value) &&
+  typeof (value as TextRef).file === "string" &&
+  Object.keys(value).every((key) => key === "file" || key === "as");
+
+/** The names of the text files that `value` names as { file: <name> }, at any depth. */
+export function textFileNames(value: unknown): string[] {
+  if (Array.isArray(value)) return value.flatMap(textFileNames);
+  if (typeof value !== "object" || value === null) return [];
+  if (isTextRef(value)) return [value.file];
+  return Object.values(value).flatMap(textFileNames);
+}
+
+/**
+ * `value`, a learner text (a text, or a map of texts by language), with each reference to a text file replaced by what it
+ * gives: its text, or with `as: markdown` its text with the line breaks kept, or with `as: credit` its credit in
+ * each of the app's languages (a text for one language, else a map). A reference to a file that does not exist is a
+ * problem; the value stays as it was.
+ */
+export function resolveText(
+  value: unknown,
+  files: ReadonlyMap<string, TextFile>,
+  languages: readonly string[],
+  fallback: TextFileUse,
+  path: readonly (string | number)[],
+  problems: PropProblem[],
+): unknown {
+  const one = (ref: TextRef, at: readonly (string | number)[]): unknown => {
+    const file = files.get(ref.file);
+    if (file === undefined) {
+      problems.push({ path: at, message: `src/texts/${ref.file}.md does not exist (vue-component-props-valid)` });
+      return ref;
+    }
+    const use = ref.as ?? fallback;
+    if (!USES.includes(use)) {
+      problems.push({
+        path: at,
+        message: `as is ${JSON.stringify(use)}; give ${USES.join(", ")} (vue-component-props-valid)`,
+      });
+      return ref;
+    }
+    if (use === "markdown") return markdownOfFile(file);
+    if (use === "text") return file.body;
+    return languages.length <= 1
+      ? creditLine(file, languages[0] ?? "de")
+      : Object.fromEntries(languages.map((lang) => [lang, creditLine(file, lang)]));
+  };
+  if (isTextRef(value)) return one(value, path);
+  if (typeof value === "object" && value !== null && !Array.isArray(value)) {
+    return Object.fromEntries(
+      Object.entries(value).map(([key, item]) => [key, isTextRef(item) ? one(item, [...path, key]) : item]),
+    );
+  }
+  return value;
+}
+
+/** `value`, a `type`, with the references to text files in its texts resolved (resolveText). */
+function filesIn(
+  value: unknown,
+  type: PropType,
+  files: ReadonlyMap<string, TextFile>,
+  languages: readonly string[],
+  path: readonly (string | number)[],
+  problems: PropProblem[],
+): unknown {
+  switch (type.kind) {
+    case "string":
+      return resolveText(value, files, languages, "text", path, problems);
+    case "array":
+      return Array.isArray(value)
+        ? value.map((item, index) => filesIn(item, type.of, files, languages, [...path, index], problems))
+        : value;
+    case "object":
+      return typeof value === "object" && value !== null && !Array.isArray(value)
+        ? Object.fromEntries(
+            Object.entries(value).map(([key, item]) => {
+              const field = type.fields[key];
+              return [
+                key,
+                field === undefined ? item : filesIn(item, field.type, files, languages, [...path, key], problems),
+              ];
+            }),
+          )
+        : value;
+    case "union": {
+      const member = type.of.find((candidate) => candidate.kind === "string");
+      return member !== undefined && (isTextRef(value) || typeof value === "string")
+        ? filesIn(value, member, files, languages, path, problems)
+        : value;
+    }
+    default:
+      return value;
+  }
+}
+
+/** A block's `props` with the references to text files in its texts replaced by what they give, and their problems. */
+export function withTexts(
+  props: unknown,
+  component: ComponentInfo,
+  files: ReadonlyMap<string, TextFile>,
+  languages: readonly string[],
+): { props: unknown; problems: PropProblem[] } {
+  const problems: PropProblem[] = [];
+  const resolved = filesIn(props, { kind: "object", fields: component.props }, files, languages, [], problems);
+  return { props: resolved, problems };
 }
 
 /** A block's `props` with the data references replaced by their records, and the problems of the references. */

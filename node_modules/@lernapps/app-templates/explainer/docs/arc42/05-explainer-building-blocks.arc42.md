@@ -71,6 +71,7 @@ flowchart TB
         bb-runtime-texts["Runtime texts"]
         bb-sql-engine["SQL engine"]
         bb-spreadsheet["Spreadsheet"]
+        bb-annotated-text["Annotated text"]
         bb-model-viewer["3D model viewer"]
     end
     bb-explainer-content["Content"]
@@ -336,9 +337,28 @@ in hidden sheets. The build reports its size against its budget of 20 kB.
 id: bb-spreadsheet
 title: Spreadsheet
 parent: bb-archetype-runtime
-path: runtime/explainer/components
+path: runtime/explainer/components/spreadsheet.ts
 technology: TypeScript, Vue
 requires: if-vue-component
+:::
+```
+
+### Annotated text
+
+Built. Only in an app whose components use it: a long text to read with stable line numbers, to mark in categories
+and to annotate with notes, and a marking exercise that follows the exercise contract, for the app's thin components to
+wrap (`dec-annotated-text`). The marks, the notes and the line the learner reached stay on the device, per text,
+through the storage of the tooling. Its exercise logic finds the passages a task quotes in the text and compares them
+with the learner's marks. The build reports its size against its budget of 20 kB.
+
+```arc42
+:::building-block
+id: bb-annotated-text
+title: Annotated text
+parent: bb-archetype-runtime
+path: runtime/explainer/components/annotated-text.ts
+technology: TypeScript, Vue
+requires: if-vue-component, if-device-storage
 :::
 ```
 

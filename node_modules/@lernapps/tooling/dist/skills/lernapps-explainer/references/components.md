@@ -21,6 +21,7 @@
   (`events: { title: string }[]`). Each record needs them; a missing file or field fails the build. One data file,
   many blocks: never copy records into `props`. A field of a record may be a list or a record of values
   (`compounds: [{ formula, text }]`) for this; exercises and timelines use the flat fields.
+- A text prop, and `nojs`, may be `{ file: <name> }`: the text of `src/texts/<name>.md`, a Markdown file whose front matter (`source` and `licence` required; `title`, `author`, `year`) is its credit. `as: markdown` keeps its line breaks, `as: credit` gives its credit as one line. A long text that a reader and its exercises share, such as a poem for the runtime's annotated text building block, belongs there, not in the block.
 
 ## `nojs`
 
@@ -215,7 +216,7 @@ type VueComponent = {
   id?: Id
   component: string /* PascalCase */
   props?: Record<string, unknown>
-  nojs?: Markdown
+  nojs?: Markdown | { file: Id; as?: "text" | "markdown" | "credit" }
   examples?: { accepted?: ComponentExample[]; rejected?: ComponentExample[] }
 }
 ```

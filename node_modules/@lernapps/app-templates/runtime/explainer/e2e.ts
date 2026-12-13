@@ -843,6 +843,12 @@ async function checkComponents(page: Page, item: PageOutline): Promise<void> {
       await showAllSections(page);
       await expect(element).toHaveAttribute("data-hydrated", "");
     }
+    if (component.block === "annotated-text") {
+      await checkAnnotatedTextComponent(page, item, index, component.name, component.exercise);
+      await page.goto(`./${item.url}`);
+      await showAllSections(page);
+      await expect(element).toHaveAttribute("data-hydrated", "");
+    }
     if (!component.exercise) continue;
     // a card with the label of an exercise, as every exercise has
     await expect(element.locator(":scope > .explainer-exercise-label")).toHaveText(messageOf("de", "exerciseLabel"));
@@ -1079,6 +1085,78 @@ async function checkSqlComponent(
     await expect(component.locator(":scope > .explainer-component-solution"), `${name}: its solution`).toBeVisible();
   } finally {
     await context.close();
+  }
+}
+
+/**
+ * With JavaScript, a component of the annotated text building block (dec-annotated-text), at 360 px: the page does not
+ * scroll sideways and has each id once; the text takes the keyboard (arrow keys choose a word, Shift extends, a number
+ * key marks), and the marks have a label besides their colour; a text to read opens the note of a mark with N and keeps
+ * nothing but what the learner marked (the stored marks are cleared again); an exercise's marks are all it keeps in the
+ * page. A component that cannot take a mark fails here with what it did instead.
+ */
+async function checkAnnotatedTextComponent(
+  page: Page,
+  item: PageOutline,
+  index: number,
+  name: string,
+  exercise: boolean,
+): Promise<void> {
+  const viewport = page.viewportSize();
+  await page.setViewportSize({ width: 360, height: viewport?.height ?? 800 });
+  try {
+    await page.goto(`./${item.url}`);
+    await showAllSections(page);
+    const element = page.locator("main .explainer-component").nth(index);
+    await expect(element, `${name} hydrates`).toHaveAttribute("data-hydrated", "");
+    const ids = await page.locator("main [id]").evaluateAll((nodes) => nodes.map((node) => node.id));
+    expect(ids.length, `${item.url}: each id once`).toBe(new Set(ids).size);
+    const sideways = await page.evaluate(
+      () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+    );
+    expect(sideways, `${item.url}: ${name} does not make the page scroll sideways at 360 px`).toBeLessThanOrEqual(0);
+    // the keyboard: the text takes the focus, arrow keys choose words, a number key marks them
+    const text = element.locator(".at-text");
+    await expect(text, `${name}: the text takes the keyboard`).toHaveAttribute("tabindex", "0");
+    await expect(text, `${name}: and is named`).toHaveAccessibleName(/.+/);
+    await text.focus();
+    await page.keyboard.press("ArrowRight");
+    await page.keyboard.press("Shift+ArrowRight");
+    await expect(element.locator(".at-cur"), `${name}: the word cursor shows`).toHaveCount(1);
+    await expect(element.locator(".at-info"), `${name}: the selection is said`).toContainText("Z. 1");
+    await page.keyboard.press("1");
+    const marked = element.locator(".at-m");
+    await expect(marked.first(), `${name}: a number key marks the selection`).toBeVisible();
+    const end = element.locator(".at-end").first();
+    const label = await end.evaluate((node) => getComputedStyle(node, "::after").content);
+    expect(label, `${name}: a mark has a label besides its colour`).toMatch(/\w/);
+    if (exercise) {
+      // "Prüfen" can be pressed with a mark, and deleting the mark takes the answer back
+      const check = element.locator(":scope > form.explainer-component-form > .question-actions .question-check");
+      await expect(check, `${name}: with a mark there is an answer`).toBeEnabled();
+      await page.keyboard.press("Delete");
+      await expect(element.locator(".at-m"), `${name}: Delete removes the mark at the cursor`).toHaveCount(0);
+      // without a mark "Prüfen" asks for one, in the words of the logic's unanswered
+      await check.click();
+      await expect(
+        element.locator(".question-feedback"),
+        `${name}: without a mark "Prüfen" asks for one`,
+      ).not.toBeEmpty();
+      return;
+    }
+    // a text to read: N opens the note of the mark, which is kept on the device only
+    await page.keyboard.press("n");
+    const note = element.locator("textarea.at-note");
+    await expect(note, `${name}: N opens the note`).toBeVisible();
+    await expect(note, `${name}: the note is labelled`).toHaveAccessibleName(/.+/);
+    await note.fill("x");
+    await element.getByRole("button", { name: /Notiz speichern|Save note/ }).click();
+    await expect(element.locator(".at-has-note"), `${name}: a mark with a note shows it`).toHaveCount(1);
+    await element.getByRole("button", { name: /Alle Markierungen löschen|Delete all marks/ }).click();
+    await expect(element.locator(".at-m"), `${name}: all marks can be deleted`).toHaveCount(0);
+    await page.evaluate(() => localStorage.clear());
+  } finally {
+    await page.setViewportSize(viewport ?? { width: 1280, height: 800 });
   }
 }
 

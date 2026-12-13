@@ -67,6 +67,7 @@ import { imageType } from "../shared/blocks/image.ts";
 import { AUDIO_TYPE, byteRange } from "../shared/audio.ts";
 import { PAGE_LIST, pageList } from "./page-list.ts";
 import { exampleAnswers, sqlEngine } from "./engines/sql-build.ts";
+import { annotatedTextBudget, annotatedTextShare } from "./components/annotated-text-build.ts";
 import { spreadsheetBudget, spreadsheetShare } from "./components/spreadsheet-build.ts";
 import {
   libraryBytes,
@@ -510,8 +511,9 @@ export function explainer(): Plugin[] {
             .filter((imported) => imported !== undefined && imported.moduleIds.every((id) => id.startsWith(folder)))
             .map((imported) => imported?.code ?? ""),
         ].join("\n");
-        // without the spreadsheet building block where its chunk holds it, which has a budget of its own (dec-spreadsheet)
-        const share = spreadsheetShare(chunk);
+        // without the building blocks of this runtime where the chunk holds them, which have a budget of their own
+        // (dec-spreadsheet, dec-annotated-text)
+        const share = Math.min(1, spreadsheetShare(chunk) + annotatedTextShare(chunk));
         const size = gzipSync(own).length - (share === 0 ? 0 : Math.round(gzipSync(chunk.code).length * share));
         if (size > SIZE_BUDGET) {
           problems.push(
@@ -633,5 +635,5 @@ export function explainer(): Plugin[] {
       });
     },
   };
-  return [vueWhenComponents(), sql, spreadsheetBudget(), main];
+  return [vueWhenComponents(), sql, spreadsheetBudget(), annotatedTextBudget(), main];
 }

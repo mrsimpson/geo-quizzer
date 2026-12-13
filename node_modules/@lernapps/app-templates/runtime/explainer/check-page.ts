@@ -5,7 +5,8 @@
 import { questionTexts } from "../shared/questions/question.ts";
 import { questionDetails } from "../shared/questions/validate.ts";
 import { checkMaterial, type AppChecks, type MaterialBlock } from "../shared/blocks/index.ts";
-import { propsProblems, textPaths, withData } from "./components/props.ts";
+import { propsProblems, resolveText, textFileNames, textPaths, withData, withTexts } from "./components/props.ts";
+import type { TextFile } from "./text-file.ts";
 import type { readComponents } from "./components/read.ts";
 import {
   inLanguage,
@@ -58,6 +59,9 @@ export interface PageCheck {
   /** Returns the stored file path/key for an image relative to src/ (e.g. "images/a.svg"), or undefined if missing. */
   resolveImage: (image: string) => string | undefined;
   dataFiles: ReadonlyMap<string, YamlFile>;
+  /** The text files of src/texts/ (dec-annotated-text-file), and those a component names so far. */
+  textFiles: ReadonlyMap<string, TextFile>;
+  textsUsed: Set<string>;
   terms: Map<string, string>;
   images: Map<string, string>;
   /** The 3D models of src/models/, those of them with problems of their own, and those a figure names so far. */
@@ -446,6 +450,13 @@ function checkSpeakingTask(check: PageCheck, block: BlockOf<"speaking-task">, at
 /** A vue-component block: its component exists and passes its checks, its props match, its texts are complete. */
 function checkComponent(check: PageCheck, block: BlockOf<"vue-component">, at: Path): void {
   const { yaml, texts, problems } = check;
+  // a text of a text file (src/texts/) in place of nojs or of a text prop: { file: <name> }, resolved from here on
+  for (const name of [...textFileNames(block.props), ...textFileNames(block.nojs)]) check.textsUsed.add(name);
+  if (block.nojs !== undefined) {
+    const found: { path: readonly (string | number)[]; message: string }[] = [];
+    block.nojs = resolveText(block.nojs, check.textFiles, texts.languages, "markdown", [], found) as typeof block.nojs;
+    for (const problem of found) problems.at(yaml, [...at, "nojs", ...problem.path], problem.message);
+  }
   texts.check(yaml, [...at, "nojs"], "markdown");
   for (const name of dataNames(block.props)) check.dataUsed.add(name);
   const component = check.components?.components.get(block.component);
@@ -479,10 +490,13 @@ function checkComponent(check: PageCheck, block: BlockOf<"vue-component">, at: P
   const files = Object.fromEntries([...check.dataFiles].map(([name, file]) => [name, file.value as object[]]));
   const resolved = withData(block.props, component, files);
   if (resolved.props !== undefined) block.props = resolved.props as NonNullable<typeof block.props>;
+  // a text prop given as { file: <name> } is the text of that file of src/texts/ from here on
+  const fromFiles = withTexts(block.props, component, check.textFiles, texts.languages);
+  if (fromFiles.props !== undefined) block.props = fromFiles.props as NonNullable<typeof block.props>;
   // one line for a problem all records of a data file share
   const found =
-    resolved.problems.length > 0
-      ? resolved.problems
+    resolved.problems.length > 0 || fromFiles.problems.length > 0
+      ? [...resolved.problems, ...fromFiles.problems]
       : propsProblems(block.props, component).filter(
           (problem, index, all) => all.findIndex(({ message }) => message === problem.message) === index,
         );

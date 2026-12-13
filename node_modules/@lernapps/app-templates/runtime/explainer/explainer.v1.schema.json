@@ -1645,12 +1645,12 @@
           "pattern": "^[A-Z][A-Za-z0-9]*$"
         },
         "props": {
-          "description": "The component's props, checked against its prop types (defineProps<…>()). A prop of type string is a learner text: a string, or a map by language. A prop that is a list may be given as { data: <name> }: the records of src/data/<name>.yaml, cut to the fields the component declares for an item; every record needs them.",
+          "description": "The component's props, checked against its prop types (defineProps<…>()). A prop of type string is a learner text: a string, a map by language, or { file: <name> } for the text of src/texts/<name>.md (with as: credit, its credit as one line from the front matter). A prop that is a list may be given as { data: <name> }: the records of src/data/<name>.yaml, cut to the fields the component declares for an item; every record needs them.",
           "type": "object"
         },
         "nojs": {
-          "description": "What the component shows and does, for readers without JavaScript, with its content: the labelled diagram described. Required for a component that is no exercise. Restricted Markdown, rendered in place; once the component runs, it replaces this text, or, when the component declares defineOptions({ nojs: \"caption\" }), keeps it folded under it as a text description that one click opens. An exercise component needs none: the build writes its no-JS text from describe, the task of number 1 with its solution folded, so the page without JavaScript shows the same task as the component with seed 1; a nojs text it has goes above that task, e.g. what the figure shows.",
-          "$ref": "#/$defs/markdown"
+          "description": "What the component shows and does, for readers without JavaScript, with its content: the labelled diagram described. Required for a component that is no exercise. Restricted Markdown, rendered in place, or { file: <name> } for the text of src/texts/<name>.md with each line break kept (the poem or story the component shows); once the component runs, it replaces this text, or, when the component declares defineOptions({ nojs: \"caption\" }), keeps it folded under it as a text description that one click opens. An exercise component needs none: the build writes its no-JS text from describe, the task of number 1 with its solution folded, so the page without JavaScript shows the same task as the component with seed 1; a nojs text it has goes above that task, e.g. what the figure shows.",
+          "anyOf": [{ "$ref": "#/$defs/markdown" }, { "$ref": "#/$defs/textFile" }]
         },
         "examples": {
           "description": "Required for an exercise component (one that emits answer), else not allowed: test cases for the build, never shown to learners. Its check is the component's own code, so before you write it, note which answers fulfil the task's text and which typical wrong answers there are: at least one answer the check must accept, other than the one solution(task) gives where the text allows another (e.g. a circuit with one lamp and a switch, when the text asks for one lamp), and at least one it must reject. Each answer is written as check(task, answer) of <component>.ts takes it. The build runs each through check, for the task of its seed, or of every seed the property test draws when it gives none, and fails when an accepted one fails or a rejected one passes.",
@@ -1675,6 +1675,16 @@
         }
       },
       "type": "object"
+    },
+    "textFile": {
+      "description": "The text of a text file src/texts/<name>.md (front matter with source and licence, then the text), in place of the text itself: { file: <name> }. With as: markdown its line breaks stay line breaks in Markdown (the default of nojs); with as: credit it is the credit as one line, from title, author, year, source and licence of the front matter, in each language of the app.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["file"],
+      "properties": {
+        "file": { "$ref": "#/$defs/id" },
+        "as": { "enum": ["text", "markdown", "credit"] }
+      }
     },
     "componentExample": {
       "description": "One answer of an exercise component's examples.",
