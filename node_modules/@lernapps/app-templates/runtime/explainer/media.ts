@@ -87,9 +87,9 @@ export function mediaOf(site: Site): MediaItem[] {
 }
 
 /** A licence as SPDX writes it (CC-BY-SA-4.0, CC0-1.0, MIT), or gemeinfrei: one word, no author, no spaces. */
-const LICENCE = /^(?:[A-Za-z0-9.+-]+|gemeinfrei)$/;
+export const LICENCE = /^(?:[A-Za-z0-9.+-]+|gemeinfrei)$/;
 /** A Creative Commons licence with attribution: every one but CC0. */
-const ATTRIBUTION = /^CC[- ]BY/i;
+export const ATTRIBUTION = /^CC[- ]BY/i;
 
 /**
  * The note of the build on the images whose credit the media overview cannot show in full, each by its page's file and

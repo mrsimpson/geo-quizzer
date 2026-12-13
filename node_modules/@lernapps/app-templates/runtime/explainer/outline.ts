@@ -70,7 +70,7 @@ export interface ComponentOutline {
   /** The vetted engine it uses (dec-vetted-engine): an SQL exercise's examples are queries, which a learner types. */
   engine?: "sql";
   /** The building block of this runtime it uses (dec-spreadsheet), which its end-to-end tests check. */
-  block?: "spreadsheet";
+  block?: "spreadsheet" | "annotated-text";
   /** For an exercise component: its block's first accepted and first rejected example, for "Prüfen". */
   examples?: { accepted?: ComponentExample; rejected?: ComponentExample };
 }

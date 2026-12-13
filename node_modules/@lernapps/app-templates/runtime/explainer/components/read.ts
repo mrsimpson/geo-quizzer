@@ -45,7 +45,7 @@ import {
   type Sfc,
 } from "../../shared/vue-code.ts";
 import { CONTRACT } from "./exercise.ts";
-import { usesSpreadsheet, usesSql } from "../engines/detect.ts";
+import { usesAnnotatedText, usesSpreadsheet, usesSql } from "../engines/detect.ts";
 
 type TypeResolveContext = Parameters<Sfc["resolveTypeElements"]>[0];
 
@@ -449,6 +449,7 @@ export function readComponents(root: string): {
     const sql = usesSql(sources);
     // the building block of this runtime it uses (dec-spreadsheet), for the end-to-end tests
     const spreadsheet = usesSpreadsheet(sources);
+    const annotatedText = usesAnnotatedText(sources);
     components.set(component, {
       name: component,
       file,
@@ -459,7 +460,7 @@ export function readComponents(root: string): {
       caption,
       ...(lang ? { lang } : {}),
       ...(sql ? { engine: "sql" as const } : {}),
-      ...(spreadsheet ? { block: "spreadsheet" as const } : {}),
+      ...(spreadsheet ? { block: "spreadsheet" as const } : annotatedText ? { block: "annotated-text" as const } : {}),
       ...(logic === undefined ? {} : { logic }),
     });
   }

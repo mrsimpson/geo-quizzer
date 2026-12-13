@@ -2,13 +2,14 @@
 # The example of an explainer for a foreign language (dec-language-task): language tasks of each mode, write, gap,
 # choice and table, in both directions, with a labelled figure the learner labels by writing, and tasks with audio (AI voices
 # made with the audio skill, files in audio/): a dictation, a gap dictation, a choice and a translation of what is heard, and
-# speaking tasks. Copy it over src/ of an
+# speaking tasks; and a page with the annotated text building block (dec-annotated-text): the fable "La Cigale et la
+# Fourmi" to read with line numbers, to mark and annotate, and marking exercises on it. Copy it over src/ of an
 # explainer to try it: rm -r src && cp -r examples/franzoesisch/src src.
 format: 2
 strand: franzoesisch/wortschatz
 title: "Bonjour ! Sich vorstellen und essen"
 intro: |
-  Sich auf Französisch vorstellen und sagen, was auf dem Tisch steht. Für das erste Lernjahr Französisch.
+  Sich auf Französisch vorstellen, sagen, was auf dem Tisch steht, und eine kurze Fabel lesen. Für das erste Lernjahr Französisch.
 languages: [de]
 chapters: [bonjour]
 sources:
@@ -17,8 +18,9 @@ sources:
 scope:
   text: |
     Die App übt zwei Themen des ersten Lernjahrs Französisch: sich vorstellen (Name, Alter, Herkunft, mit den Formen
-    von être und avoir und mit s'appeler) und Essen auf dem Tisch (Lebensmittel mit ihrem Artikel). Sie setzt keinen
-    Wortschatz eines Lehrwerks voraus: Jedes Wort, das eine Aufgabe braucht, steht auf der Seite.
+    von être und avoir und mit s'appeler) und Essen auf dem Tisch (Lebensmittel mit ihrem Artikel). Dazu liest sie die
+    Fabel „La Cigale et la Fourmi“ von La Fontaine genau: Wörter und Stellen markieren, Notizen machen, Belege im Text
+    finden. Sie setzt keinen Wortschatz eines Lehrwerks voraus: Jedes Wort, das eine Aufgabe braucht, steht auf der Seite.
   out:
     - "die Zeiten der Vergangenheit (passé composé, imparfait)"
     - "Teilungsartikel und Mengenangaben (du pain, beaucoup de)"
