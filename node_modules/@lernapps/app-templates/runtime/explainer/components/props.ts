@@ -120,9 +120,10 @@ function dataIn(
   files: Readonly<Record<string, readonly object[]>>,
   path: readonly (string | number)[],
   problems: PropProblem[],
+  dropped: Set<string>,
 ): unknown {
   if (type.kind === "array" && Array.isArray(value)) {
-    return value.map((item, index) => dataIn(item, type.of, files, [...path, index], problems));
+    return value.map((item, index) => dataIn(item, type.of, files, [...path, index], problems, dropped));
   }
   if (type.kind === "array" && typeof value === "object" && value !== null) {
     const keys = Object.keys(value);
@@ -134,21 +135,24 @@ function dataIn(
       return value;
     }
     const item = type.of;
-    return item.kind !== "object"
-      ? records
-      : records.map((record) =>
-          Object.fromEntries(
-            Object.keys(item.fields).flatMap((key) =>
-              key in record ? [[key, (record as Record<string, unknown>)[key]]] : [],
-            ),
-          ),
-        );
+    if (item.kind !== "object") return records;
+    // a field of the file that the item type does not declare is cut; the build says so
+    for (const record of records) {
+      for (const key of Object.keys(record)) if (!(key in item.fields)) dropped.add(`${name}.${key}`);
+    }
+    return records.map((record) =>
+      Object.fromEntries(
+        Object.keys(item.fields).flatMap((key) =>
+          key in record ? [[key, (record as Record<string, unknown>)[key]]] : [],
+        ),
+      ),
+    );
   }
   if (type.kind === "object" && typeof value === "object" && value !== null && !Array.isArray(value)) {
     return Object.fromEntries(
       Object.entries(value).map(([key, item]) => {
         const field = type.fields[key];
-        return [key, field === undefined ? item : dataIn(item, field.type, files, [...path, key], problems)];
+        return [key, field === undefined ? item : dataIn(item, field.type, files, [...path, key], problems, dropped)];
       }),
     );
   }
@@ -276,15 +280,19 @@ export function withTexts(
   return { props: resolved, problems };
 }
 
-/** A block's `props` with the data references replaced by their records, and the problems of the references. */
+/**
+ * A block's `props` with the data references replaced by their records, the problems of the references, and the fields
+ * of the data (`<file>.<field>`) that the component's item type does not declare and so are cut.
+ */
 export function withData(
   props: unknown,
   component: ComponentInfo,
   files: Readonly<Record<string, readonly object[]>>,
-): { props: unknown; problems: PropProblem[] } {
+): { props: unknown; problems: PropProblem[]; dropped: string[] } {
   const problems: PropProblem[] = [];
-  const resolved = dataIn(props, { kind: "object", fields: component.props }, files, [], problems);
-  return { props: resolved, problems };
+  const dropped = new Set<string>();
+  const resolved = dataIn(props, { kind: "object", fields: component.props }, files, [], problems, dropped);
+  return { props: resolved, problems, dropped: [...dropped] };
 }
 
 /** The problems of a block's `props` against the props of `component`. */

@@ -328,6 +328,8 @@ export interface ComponentUse {
   id?: string;
   /** Where the block is, as a problem line starts: src/<chapter>/<page>.yaml:<line>: blocks[0].blocks[3] */
   place: string;
+  /** The fields of its data files (`<file>.<field>`) that its prop types do not declare, so the build cut them. */
+  dropped?: string[];
   /** Where each of its examples is, as a problem line starts, by kind. */
   examples: { accepted: string[]; rejected: string[] };
 }
