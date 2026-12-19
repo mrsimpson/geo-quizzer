@@ -536,6 +536,7 @@ function checkComponent(check: PageCheck, block: BlockOf<"vue-component">, at: P
     component,
     ...(id === undefined ? {} : { id }),
     place: place(at),
+    ...(resolved.dropped.length === 0 ? {} : { dropped: resolved.dropped }),
     examples: {
       accepted: (examples?.accepted ?? []).map((_example, index) => place([...at, "examples", "accepted", index])),
       rejected: (examples?.rejected ?? []).map((_example, index) => place([...at, "examples", "rejected", index])),

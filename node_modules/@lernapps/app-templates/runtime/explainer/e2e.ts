@@ -933,6 +933,14 @@ async function checkComponents(page: Page, item: PageOutline): Promise<void> {
       await expect(feedback).toBeFocused();
       if (kind === "accepted")
         await expect(solution, `${component.name}: the solution after checking again`).toBeVisible();
+      // the component's own "Zurücksetzen" (it emits reset): nothing of the last check is left, not even the reason
+      if (kind === "rejected") {
+        await element.evaluate(emitReset);
+        await expect(feedback, `${component.name}: the reason goes on reset`).toHaveText("");
+        await expect(solve, `${component.name}: no "Lösung zeigen" after reset`).toBeHidden();
+        await expect(solution, `${component.name}: no solution after reset`).toBeHidden();
+        await expect(check, `${component.name}: "Prüfen" is ready after reset`).toBeEnabled();
+      }
     }
     await checkTaskNumber(page, item, component);
     await showAllSections(page);
@@ -1271,7 +1279,7 @@ async function checkSpreadsheetComponent(
 }
 
 /** The instance of the component in an island: the child of the explainer's wrapper for an exercise component. */
-type Instance = { emit(event: string, payload: unknown): void; props: Record<string, unknown> };
+type Instance = { emit(event: string, payload?: unknown): void; props: Record<string, unknown> };
 type Mounted = { _vnode?: { component?: Instance & { subTree?: { component?: Instance } } } };
 
 /** Emits answer with `answer` from the component in the island of `node`, as the component itself does. */
@@ -1279,6 +1287,13 @@ function emitAnswer(node: Element, answer: unknown): void {
   const island = node.querySelector(".explainer-island") as unknown as Mounted;
   const wrapper = island._vnode?.component;
   (wrapper?.subTree?.component ?? wrapper)?.emit("answer", answer);
+}
+
+/** Emits reset from the exercise component in `node`, as its own "Zurücksetzen" does. */
+function emitReset(node: Element): void {
+  const island = node.querySelector(".explainer-island") as unknown as Mounted;
+  const wrapper = island._vnode?.component;
+  (wrapper?.subTree?.component ?? wrapper)?.emit("reset");
 }
 
 /**

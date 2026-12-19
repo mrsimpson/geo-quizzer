@@ -82,6 +82,19 @@
   align-items: center;
 }
 
+/* on a phone the left side takes its own line and the select the full width, so that no option is cut off */
+@media (max-width: 40rem) {
+  .question-pairs label {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .question-pairs select {
+    width: 100%;
+    min-width: 0;
+  }
+}
+
 .question-hint {
   margin: 0 0 0.5rem;
   color: var(--page-muted);

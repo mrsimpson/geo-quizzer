@@ -171,8 +171,10 @@ A child changed a component's answer after "Richtig!" and still saw "Richtig!" b
 without an answer said the same for every kind of exercise. So "Richtig!" and the solution go when the answer changes,
 since a component does not lock as a question does once its solution shows. A wrong answer's feedback stays until the
 next "Prüfen", since its reason helps to correct, and "Lösung zeigen" offers the solution again. Without an answer, the message says what is
-missing for that kind of exercise. Rejected: treating an empty list as no answer (it may be right); clearing a wrong
-answer's feedback on every change (its reason would go).
+missing for that kind of exercise. The reason also stays while the component emits `undefined`, as a query edited but
+not run yet does. Only the component's own "Zurücksetzen" clears it: the component emits `reset` (#295). Rejected:
+treating an empty list as no answer (it may be right); clearing a wrong answer's feedback on every change (its reason
+would go); reading `undefined` as a reset (a query being edited would lose its reason at the first key).
 
 ```arc42
 :::decision
