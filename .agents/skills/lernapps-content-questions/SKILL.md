@@ -53,7 +53,7 @@ severity: warning
 ```
 
 - Wrong options are real things of the same kind (a river for a river), with true background.
-- Options alike in length and form. No "Alle genannten", "Keine davon" or jokes. Three or four options.
+- Options alike in length and form. No "Alle genannten", "Keine davon" or jokes. Three or four options; a `generated` choice four or more.
 
 ## `quiz-feedback-explains`: Background and explanation say why
 

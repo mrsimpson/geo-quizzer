@@ -85,4 +85,5 @@ severity: warning
 
 - No exercise, not even the opening one, is solved from everyday life, the title or absurd other options.
 - Wrong options are misconceptions of the grade.
+- A trap only where the page taught its idea first.
 - Recommended, not a rule: half of a page's exercises apply or interpret; the app gets harder towards its end.

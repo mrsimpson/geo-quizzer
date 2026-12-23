@@ -21,5 +21,6 @@ read the same thing twice? Where did I want to skip ahead? Where did I do more t
 solve without the page?
 
 Report, short: per figure or component the questions it leaves open, quoting the page; every exercise I solved
-without the page, quoted; every place where you were stuck or guessed, with what you did; nothing else.
+without the page, quoted; every sentence where you ask "Wieso?", "Was hat das damit zu tun?" or
+"Was heißt das?", quoted; every place where you were stuck or guessed, with what you did; nothing else.
 ```
