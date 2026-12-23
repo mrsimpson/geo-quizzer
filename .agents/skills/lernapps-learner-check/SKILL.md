@@ -14,16 +14,16 @@ a word used before its page, an exercise that gives its answer away. Someone has
 | Check | When | Brief |
 |---|---|---|
 | One page | the pattern page, before you show it to the creator; again after a change to a shared component | [references/page.md](references/page.md) |
-| The whole app | once, at the end of Code, when every page exists | [references/whole-app.md](references/whole-app.md) |
-| The subject | with each of the two, by a second sub-agent | [references/subject.md](references/subject.md) |
+| The whole app | once, at the end of Code, when every page exists; in an increment, each new or changed chapter or round | [references/whole-app.md](references/whole-app.md) |
+| The subject | with each of the two, by a second sub-agent; in an increment, each changed chapter | [references/subject.md](references/subject.md) |
 
 ## Steps
 
 1. Start the app with `npm run dev` as a background task of your harness, and open its address once to see that it
    answers. A process started with `nohup … &` ends with the shell that started it.
 2. Read the brief of the check, fill in its brackets and send all of it to one sub-agent that has a shell and a
-   browser (Playwright). Wait for its report before you go on. Without a sub-agent tool, follow the brief yourself in
-   the browser.
+   browser (Playwright) and did not write the page; give it only the brief. Wait for its report before you go on.
+   Without a sub-agent tool, follow the brief yourself in the browser.
 3. Fix what the report names. A finding about a pattern, a term or a shared component holds for every page that has
    it (`feedback-applied-everywhere`).
 4. After the fixes to a page, look at its screenshots yourself, at 360 px and on a desktop

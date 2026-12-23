@@ -18,7 +18,7 @@
 - Every wrong option says why it does not fit.
 - Computed tasks: 2–3 common mistakes, each with its message.
 - Optionally a hint: where to look, not the answer.
-- A component of your own: right or wrong, plus a short reason.
+- A component of your own: right or wrong, plus a short reason. Lock the input only after a right answer.
 
 ## Examples as tests
 

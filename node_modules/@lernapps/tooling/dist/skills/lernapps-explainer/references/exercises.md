@@ -29,6 +29,8 @@
   record from a data file (`pick: 1`) and use `{{e.factor}}`.
 - Build checks 200 fixed seeds: `where` holds ≥ 1/10 draws; answer fits its format; **no mistake equals the answer** for
   any seed (e.g. `G - G*p/100 == G*p/100` at `p = 50` → keep `p <= 40`); deterministic per seed.
+- Test naive solvers (answer without the page: first or largest number, rule of three): each wrong on ≥ 70 % of 67
+  seeds; no fixed answer right on > 30 %, so a choice needs ≥ 4 answers.
 
 ```yaml
 - type: generated
