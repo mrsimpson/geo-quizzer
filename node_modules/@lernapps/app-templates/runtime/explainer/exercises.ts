@@ -6,7 +6,7 @@
 // once the live task is solved). Each exercise carries the data its live part
 // needs in the browser (explainer.ts): the question, or the exercise with its templates and data files.
 import { literalText } from "../shared/text/pieces.ts";
-import { mixed, questionIn, rightEntries, type Question } from "../shared/questions/question.ts";
+import { choiceOrder, mixed, questionIn, rightEntries, type Question } from "../shared/questions/question.ts";
 import { renderMaterial, type AudioRef, type MaterialContext } from "../shared/blocks/index.ts";
 import { materialIn } from "../shared/blocks/block.ts";
 import { answerText, questionMessagesIn, renderQuestion, renderSolution } from "../shared/questions/render.ts";
@@ -733,7 +733,7 @@ function openTaskExercise(
 
 /**
  * What a worked task asks to choose, order or match, for readers without JavaScript, who do not see the controls of
- * the live task: the options of a choice, the items of an ordering in the order the live task mixes them, the left
+ * the live task: the options of a choice and the items of an ordering in the order the live task mixes them, the left
  * entries of a matching with the right ones to choose from; nothing for a number.
  */
 function workedEntries(question: Question, lang: string): string {
@@ -743,7 +743,9 @@ function workedEntries(question: Question, lang: string): string {
   switch (question.type) {
     case "single-choice":
     case "multiple-choice":
-      return list(question.options.map((option) => option.text));
+      return list(
+        choiceOrder(question.options.length, question.id).map((index) => question.options[index]?.text ?? ""),
+      );
     case "ordering":
       return `<p>${plain(quiz.orderHint)}</p>${list(mixed(question.items.length, question.id).map((index) => question.items[index] ?? ""))}`;
     case "matching": {

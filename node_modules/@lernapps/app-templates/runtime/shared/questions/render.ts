@@ -15,7 +15,7 @@ import en from "./messages/en.json" with { type: "json" };
 import { escape } from "../html.ts";
 import { literalText } from "../text/pieces.ts";
 import { localeOf, textsIn, type Language } from "../languages.ts";
-import { mixed, questionId, rightEntries, type Link, type Question } from "./question.ts";
+import { choiceOrder, mixed, questionId, rightEntries, type Link, type Question } from "./question.ts";
 
 export type QuestionMessages = typeof de;
 /** The texts of a question for learners in each language it has them: an app may declare only these languages. */
@@ -65,8 +65,9 @@ function controls(question: Question, { t }: Words, format: Format, describe?: D
     case "single-choice":
     case "multiple-choice": {
       const type = question.type === "single-choice" ? "radio" : "checkbox";
-      return question.options
-        .map((option, index) => {
+      return choiceOrder(question.options.length, question.id)
+        .map((index) => {
+          const option = question.options[index]!;
           // an option that is only a formula has no text to name its control; the page says in words what it shows
           const spoken = option.alt ?? describe?.(option.text);
           const label = spoken === undefined ? "" : ` aria-label="${escape(spoken)}"`;
@@ -254,15 +255,17 @@ function optionInfo(question: Question, words: Words, format: Format): string {
   }
   return [
     `<ul class="question-infos">`,
-    ...question.options.map((option, index) =>
-      [
+    // in the order of the controls
+    ...choiceOrder(question.options.length, question.id).map((index) => {
+      const option = question.options[index]!;
+      return [
         `<li class="question-info${option.correct ? " question-info-right" : ""}" data-option="${index}">`,
         `<p class="question-info-head"><strong>${format(option.text)}</strong>${option.correct ? ` <span class="question-badge question-badge-right">${t("rightOption")}</span>` : ""}</p>`,
         option.info === "" ? "" : `<p>${format(option.info)}</p>`,
         option.link === undefined ? "" : `<p>${external(option.link)}</p>`,
         `</li>`,
-      ].join(""),
-    ),
+      ].join("");
+    }),
     `</ul>`,
   ].join("\n");
 }
