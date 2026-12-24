@@ -18,7 +18,7 @@
     "polygon-clipping": "0.15.7",
     "shapefile": "0.6.6",
     "typescript": "6.0.3",
-    "vite-plus": "1.4.0",
+    "vite-plus": "1.5.1",
     "vue-tsc": "3.3.14"
   },
   "overrides": {
