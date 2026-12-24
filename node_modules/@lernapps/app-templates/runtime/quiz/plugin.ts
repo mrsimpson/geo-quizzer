@@ -25,6 +25,7 @@ import { quizIn, quizLanguages, type Quiz } from "./quiz.ts";
 import { renderQuiz } from "./render.ts";
 import { readBank } from "./validate.ts";
 import { orderingHint } from "../shared/questions/ordering-hint.ts";
+import { positionHint } from "../shared/questions/position-hint.ts";
 import { escape } from "../shared/html.ts";
 
 /** Where the question bank is, relative to the app's root. */
@@ -122,6 +123,19 @@ export function quiz(): Plugin {
       );
       const hint = orderingHint("quiz", orderings, quizLanguages(bank.quiz));
       if (hint !== undefined) this.info(hint);
+      // a text of a choice that names an option by its place (lernapps/app-templates#308)
+      const choices = bank.quiz.questions.flatMap((question, index) =>
+        question.type === "single-choice" || question.type === "multiple-choice"
+          ? [
+              {
+                place: question.id === undefined ? `questions[${index}]` : `questions[${index}] (${question.id})`,
+                texts: [...question.options.map((option) => option.info), question.hint, question.explanation],
+              },
+            ]
+          : [],
+      );
+      const places = positionHint("quiz", choices, quizLanguages(bank.quiz));
+      if (places !== undefined) this.info(places);
     },
     handleHotUpdate({ file, server }) {
       if (file === join(root, BANK)) {

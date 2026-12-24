@@ -25,6 +25,10 @@ Whatever an app draws at random comes from a seed in the address. So the same ad
 round. A learner, a teacher, a tutor and the tests can open it again. Each extension says how its archetype uses the
 seed.
 
+One order needs no address: the pages show the options of a choice mixed by the exercise's id, the same on every
+build, so that the place does not tell the right one, also without JavaScript. A text beside a choice therefore names
+an option by its words, never by its place; the build notes the usual wordings that do.
+
 ```arc42
 :::concept
 id: concept-determinism

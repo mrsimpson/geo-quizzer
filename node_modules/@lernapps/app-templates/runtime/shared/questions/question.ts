@@ -464,6 +464,13 @@ export function shuffled(length: number, seed: number): number[] {
 }
 
 /**
+ * The order in which a page shows the options of a choice: mixed, so that the place does not tell the right one
+ * (authors tend to write it first), and the same on every build. The order as written is one of the orders: were it
+ * excluded, a choice of two would always swap, and the option written first would always come second.
+ */
+export const choiceOrder = (length: number, id: string): number[] => shuffled(length, hash(`${id}#options`));
+
+/**
  * The order in which the page shows the items of an ordering or the right entries of a matching question: mixed,
  * the same on every build, and never the right order itself.
  */

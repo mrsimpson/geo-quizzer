@@ -140,6 +140,8 @@ function startGenerated(
       startQuestion(item, question, {
         lang,
         retry: true,
+        // every task number mixes the options anew: a generator may list the right one at the same place each time
+        seed: number,
         // the message of a typical mistake may hold fractions, $\frac{3}{4}$ (fraction.ts)
         format: fractionHtml,
         diagnose: (answer) => diagnose(spec, task, question, answer, lang, templates),

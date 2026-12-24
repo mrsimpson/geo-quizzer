@@ -52,6 +52,7 @@ import { anchorsOf, linkProblems, tutorPageOf } from "./tutor.ts";
 import { assessments, stepHint } from "./assessment.ts";
 import { wideTableHint } from "./wide-tables.ts";
 import { orderingHint } from "../shared/questions/ordering-hint.ts";
+import { positionHint } from "../shared/questions/position-hint.ts";
 import { creditHint } from "./media.ts";
 import { SCOPE_PAGE, scopeDocument, scopeFiles } from "./scope.ts";
 import { assessmentTutorDocument, assessmentTutorMarkdown, assessmentTutorOf } from "./assessment-page.ts";
@@ -350,10 +351,27 @@ export function explainer(): Plugin[] {
             : [],
         ),
       );
+      // a text of a choice or a self-test that names an option by its place (lernapps/app-templates#308)
+      const choices = contentPages(content).flatMap((page) =>
+        [...allBlocks(page.blocks)].flatMap((block) =>
+          block.type === "single-choice" || block.type === "multiple-choice" || block.type === "self-test"
+            ? [
+                {
+                  place: "id" in block && block.id !== undefined ? `${page.file} (${block.id})` : page.file,
+                  texts: [
+                    ...block.options.map((option) => option.info),
+                    ...(block.type === "self-test" ? [block.right, block.wrong] : [block.hint, block.explanation]),
+                  ],
+                },
+              ]
+            : [],
+        ),
+      );
       for (const hint of [
         wideTableHint(content),
         creditHint(content),
         orderingHint("explainer", orderings, content.app.languages),
+        positionHint("explainer", choices, content.app.languages),
       ])
         if (hint !== undefined) this.info(hint);
       // a field of a data file that a component's prop type does not declare: cut without a word until now
