@@ -12,8 +12,9 @@ Chapters of pages that explain a topic, with exercises on every page. Every page
   privacy, and loads nothing from YouTube or Google. "Video abspielen" loads the player from youtube-nocookie.com.
   The learner may choose to load videos directly from then on. The catalog entry of an app with a video says
   `fitness.thirdParty: on-click`.
-- Exercises of the six question types of the quiz, with feedback, hints and typical mistakes. A question can show
+- Exercises of the seven question types of the quiz, with feedback, hints and typical mistakes. A question can show
   content between its text and its answers (`material`): figures, tables, quotes and code.
+- Sorting items into categories (`categorization`): see [Categorization](#categorization).
 - Language tasks (`language-task`): the learner writes a word, a form or sentences, and the page checks it against
   the answers the task lists. An item starts from the other language, a cue or a marker of a labelled figure. The
   modes are `write`, `gap`, `choice` and `table`. Mistakes of form count as wrong unless the task loosens them. The
@@ -55,6 +56,112 @@ Chapters of pages that explain a topic, with exercises on every page. Every page
 - A diff mode for reviewing a change. Build the app with `EXPLAINER_BASE` set to the folder of another version. Every
   page then marks new, changed, moved and removed blocks, and `aenderungen/` lists every change. The preview of a pull
   request is built this way. A production build never sets it.
+
+## Categorization
+
+The learner puts each item into one of 2 to 5 categories. Every category is a value of **one** criterion, which the
+learner reads.
+
+### Which type?
+
+| You want the learner to … | Use |
+| --- | --- |
+| sort several items, and categories take more than one item | `categorization` |
+| join each entry with its one partner (a term and its meaning) | `matching` |
+| decide about one thing with its own options | `single-choice`, or `multiple-choice` if several are right |
+| put items in a sequence (time, size, steps) | `ordering` |
+
+### Example
+
+```yaml
+- type: categorization
+  id: wirbeltiere
+  text: Ordne jedes Tier ein.
+  criterion: Wirbeltierklasse # shown to the learner
+  categories: [Säugetier, Vogel, Fisch] # 2 to 5, shown in this order
+  items: # 3 to 10, shown mixed
+    - text: Delfin
+      category: Säugetier
+      hint: Womit atmet das Tier, und wie ernährt es seine Jungen?
+      reason: Der Delfin atmet mit Lungen und säugt seine Jungen.
+    - text: Fledermaus
+      category: Säugetier
+      hint: Fliegen allein entscheidet nicht. Legt das Tier Eier?
+      reason: Die Fledermaus bringt lebende Junge zur Welt und säugt sie.
+    - text: Pinguin
+      category: Vogel
+      hint: Achte auf Haut und Fortpflanzung, nicht darauf, wo das Tier schwimmt.
+      reason: Der Pinguin hat Federn und legt Eier.
+    - text: Hai
+      category: Fisch
+      hint: Wie bekommt das Tier Sauerstoff?
+      reason: Der Hai atmet mit Kiemen.
+  explanation: Die Klasse richtet sich nach Körperbau und Fortpflanzung, nicht nach dem Lebensraum.
+  examples:
+    accepted: [[Säugetier, Säugetier, Vogel, Fisch]]
+    rejected: [[Fisch, Vogel, Vogel, Fisch]]
+```
+
+### A borderline item
+
+Where two categories are defensible, make that the subject. Say in the question that an item may fit two, and give
+the second one in `alsoAccepted` with its reason. Both count as right, and the solution shows both reasons.
+
+```yaml
+- type: categorization
+  id: ursachen-1789
+  text: Ordne die Ursachen der Französischen Revolution. Eine davon passt in zwei Fächer.
+  criterion: Art der Ursache
+  categories: [wirtschaftlich, politisch, sozial]
+  items:
+    - text: Der Staat ist hoch verschuldet.
+      category: wirtschaftlich
+      hint: Geht es um Geld, um Macht oder um die Stellung von Menschengruppen?
+      reason: Schulden betreffen Einnahmen und Ausgaben des Staates.
+    - text: Der Dritte Stand darf kaum mitbestimmen.
+      category: politisch
+      hint: Worum wird hier gestritten, wenn nicht um Geld?
+      reason: Es geht darum, wer entscheiden darf.
+    - text: Adel und Geistliche zahlen fast keine Steuern.
+      category: sozial
+      hint: Wer wird hier anders behandelt, und warum?
+      reason: Das Vorrecht folgt aus dem Stand, in den man geboren ist.
+    - text: Brot ist für viele Familien kaum noch bezahlbar.
+      category: wirtschaftlich
+      alsoAccepted:
+        - category: sozial
+          reason: Der Hunger trifft vor allem die Armen; so gesehen ist es eine Frage der Schichten.
+      hint: Denk an den Preis und daran, wen er trifft.
+      reason: Ursache sind Missernten und hohe Preise.
+  explanation: Die Arten hängen zusammen. Wer eine Ursache einordnet, muss sagen, worauf er dabei schaut.
+```
+
+### Write it well
+
+- **One kind of feature.** All categories answer the same question. Good (geography): criterion "Kontinent",
+  categories Afrika, Asien, Europa. Bad (history): categories "Hunger", "Paris", "1789", "König": a cause, a place, a
+  time and a person, so an item fits several.
+- **Each item fits exactly one category**, by what the page taught. Exceptions go into `alsoAccepted`.
+- **A category is a word or a short phrase** (at most 40 characters) and fits no particular item. Good (German):
+  "vor einem Nebensatz". Bad: "weil danach „weil“ steht".
+- **Definitions decide, or you do.** In mathematics the definition places the item. Good: criterion "größter Winkel",
+  categories spitz, recht, stumpf. Bad: "rechtwinklig, gleichschenklig, stumpfwinklig", as a triangle can be two of
+  them. In language, history or biology you decide, and you must check it.
+- **A hint leads, it does not tell.** Good (biology): "Womit atmet das Tier?" Bad: "Es säugt seine Jungen, also …".
+- **With two categories, a wrong answer tells the right one.** Consider `true-false` or `multiple-choice`, or take a
+  third category if one fits the subject. Never invent a category to fill up.
+
+### What the learner gets
+
+For each item a group of radio buttons, one per category, usable with keyboard, touch and screen reader. The items
+show mixed and never grouped by category. The page does not say how many belong to a category. After a wrong answer
+in an explainer, each wrong item is marked and shows its hint, and no category is named. A changed item loses mark
+and hint. The reasons show once every item is right, or under "Lösung". In a quiz, one answer shows the solution at
+once. Without JavaScript the page is a worksheet with the solution under "Lösung".
+
+The build fails for an unknown, repeated, empty or too long category, a repeated item, items that are really pairs
+(one for each category, so use `matching`), an item that counts in every category, and an item or hint that names its
+category and no other. Whether categories overlap in the subject, the build cannot know.
 
 ## Components
 

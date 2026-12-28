@@ -1,24 +1,45 @@
 ---
 name: lernapps-explainer
-description: Use in Code of a lernapps.net explainer whenever you write or change its content in src/ - a chapter, page, block, figure, formula, exercise, data file, language or component - or a build or runtime test of the explainer fails. What a page looks like in YAML, the mistakes that most often fail the build, and which reference holds the notation of structure, blocks, exercises and components.
+description: Use in Code of a lernapps.net explainer whenever you write or change its content in src/ - a page, block, figure, exercise, data file, language or component - or a build or runtime test of the explainer fails. Steps, rules and the YAML notation.
 license: MIT
 ---
 
 # Explainer
 
-You write the content as YAML in `src/`: `app.yaml`, a folder per chapter with its `chapter.yaml` and one file per
-page, data files in `src/data/`, images in `src/images/`. The runtime `@lernapps/app-templates` makes everything else
-from it: pages, navigation, formulas, figures, exercises with feedback, the page without JavaScript and the tutor
-pages. You write a Vue component only where the plan names one.
+You write the content as YAML in `src/`: `app.yaml`, a folder per chapter with its `chapter.yaml` and one file per page.
+The runtime `@lernapps/app-templates` makes the app from it.
 
-[coding-agent] `create` wrote a placeholder with one chapter, one page and one exercise. Replace it with the planned content. A
-complete chapter to look things up in is `node_modules/@lernapps/app-templates/explainer/src/prozent/`.
+[coding-agent] Replace the placeholder that `create` wrote. A complete chapter is in
+`node_modules/@lernapps/app-templates/explainer/src/prozent/`.
 
-## A page
+## Write a page
+
+1. Take its line from "Content method" of the plan, and the rules in `references/rules.md` of skill
+   `lernapps-explainer-design`.
+2. List a new page in `pages` of its `chapter.yaml`, a new chapter in `chapters` of `src/app.yaml`.
+3. Write its sections and blocks, then its exercises.
+4. [coding-agent] Run `npx vp build`. Each problem is one line `file:line: place (language): what to do`: fix it there.
+5. [coding-agent] Run `npx vp check --fix` before each commit: the hook rejects unformatted YAML. `npx --no -- lernapps check`
+   runs everything and names the rule of each finding.
+
+After the pattern page, give each chapter to a sub-agent of its own where you have them ("Parallel slices" of skill
+`lernapps-content-growth`).
+
+## Read when
+
+- [references/structure.md](references/structure.md): before a new chapter or page; fields of the learning map, recap
+  pages, `scope`, addresses.
+- [references/blocks.md](references/blocks.md): before the first page.
+- [references/exercises.md](references/exercises.md): before the first exercise. Questions with options: skill
+  `lernapps-content-questions`.
+- [references/language-tasks.md](references/language-tasks.md): before an exercise or the words of a page in a foreign
+  language.
+- [references/components.md](references/components.md): only when the plan names a component.
+
+## Example
 
 ```yaml
 title: Prozentwert
-description: "Den Prozentwert berechnen: mit einem Beispiel und dem Hunderterfeld."
 competencies: [prozent-prozentwert]
 blocks:
   - type: section
@@ -26,34 +47,15 @@ blocks:
     title: Beispiel
     blocks:
       - type: text
-        text: Ein Skateboard kostet 250 €. Es gibt 12 % Rabatt. Wie viel Euro sparst du?
+        text: 'Ein Skateboard kostet 250 €. Bei 12 % Rabatt sparst du 30 €: $W = \frac{250 \cdot 12}{100} = 30$.'
       - type: figure
         draw: { kind: hundred-grid, filled: 12 }
         alt: Ein Hunderterfeld mit 100 Kästchen, 12 davon sind gefärbt.
         caption: Die 12 gefärbten Kästchen sind 12 % des Ganzen.
-      - type: formula
-        formula: 'W = \frac{250 \cdot 12}{100} = 30'
   - type: section
     id: uebung
     title: Übung
     blocks:
-      - type: single-choice
-        id: grundwert-erkennen
-        text: Was ist beim Skateboard der Grundwert?
-        options:
-          - text: 250 €
-            correct: true
-            info: Der volle Preis ist das Ganze, also 100 %.
-          - text: 12 %
-            correct: false
-            info: "12 % ist der Prozentsatz: Er sagt, welcher Anteil gemeint ist."
-          - text: 30 €
-            correct: false
-            info: 30 € ist der Prozentwert, also der Teil des Ganzen.
-        explanation: Der Grundwert ist das Ganze, von dem ein Anteil genommen wird.
-        links:
-          - title: Prozentrechnung (Wikipedia)
-            url: "https://de.wikipedia.org/wiki/Prozentrechnung"
       - type: generated
         id: prozentwert-ueben
         given:
@@ -71,76 +73,52 @@ blocks:
           - '$W = \frac{{{G}} \cdot {{p}}}{100} = {{answer}}$, also {{answer}} € Rabatt.'
 ```
 
-A new page is listed in `pages` of its `chapter.yaml`, a new chapter in `chapters` of `src/app.yaml`.
+## What most often fails
 
-## `explainer-understandable`: Understandable before short
+1. Put a text with `: ` in double quotes, also one with a comma inside `{ … }` or `[ … ]`, and one that looks like a
+   number (`"8."`).
+2. Write formulas in single quotes, only with the commands of `blocks.md`: `\overline`, `\cdots` and `\ldots` fail.
+3. Leave no table cell empty, nor a header cell.
+4. Split a table with more than three columns and a long formula: both overflow at 360 px.
+5. Add a word to a side of a `matching` that is only a formula.
+6. Writing through the shell, use `<<'EOF'`: an unquoted heredoc replaces `$…` and `\`.
+
+## Rules
+
+### German that fits the age
 
 ```rule
-id: explainer-understandable
+id: explainer-age-appropriate
 scope: archetype:explainer
 severity: hint
 ```
 
-Before the first text. Plain is not short: add a sentence rather than drop a connection.
+1. Write all texts for learners in German that fits their age, after Wolf Schneider.
 
-- Link neighbouring statements: weil, deshalb, trotzdem.
-- Give each paragraph one idea.
-- Sum up in "Merke" boxes and highlights; add nothing new there.
-- Before each table, map or diagram, write the question it answers.
-- Call one thing by one name on every page.
-
-## `explainer-agent-per-chapter`: One sub-agent per chapter
+### Write only the content
 
 ```rule
-id: explainer-agent-per-chapter
+id: explainer-only-content
 scope: archetype:explainer
-severity: hint
+severity: error
 ```
 
-After the pattern page, if your harness has sub-agents: give each chapter to its own, also for rework. Hand it the
-content guide, this skill, its competencies and its files. Shared files stay yours; do not read its chapter files.
+1. Write in `src/` only the YAML of app, chapters, pages and `data/`, and files in `images/`, `audio/`, `texts/`, `models/`,
+   `datasets/` and `components/`. Any other file fails the build.
+2. Leave `src/main.ts`, `index.html`, `e2e/explainer.e2e.ts` and the configuration as generated (`keep-the-preset`).
+3. Note what the notation cannot express under "Where I had to guess" in the plan. Never change the runtime or code
+   around it.
+4. When the build passes and a runtime test still fails, it is a bug of the template: go on as "A check fails" of skill
+   `lernapps-cli` says.
 
-## Before the first page
+### The content validates
 
-These fail the build or `lernapps check` (`validate.mjs`) most often. Each line says what to write instead.
+```rule
+id: explainer-content-valid
+scope: archetype:explainer
+severity: error
+```
 
-- **A text with `: ` or a comma.** YAML reads `info: 12 % ist der Prozentsatz: Er sagt …` as a map, and a comma ends
-  a value inside `{ … }` or `[ … ]`. Put such a text in double quotes, and write options, mistakes and table rows
-  with text in block style, as above. Quote a text that looks like a number too (`"8."`, `"0"`, `"01000001"`).
-- **Formulas.** Only the commands listed in [references/blocks.md](references/blocks.md) ("Formulas"): `\overline`,
-  `\cdots` and `\ldots` are not among them. Write a formula in single quotes.
-- **Every option has `text`, `correct` and `info`; every question has `explanation`.** All four are required;
-  `links` is optional (rule `quiz-further-reading`). A table cell is never empty, a header cell neither.
-- **Headings.** A heading is a `section` block with `id` and `title`, never a Markdown heading in a text.
-- **`generated`.** No mistake may give the same number as the answer for any drawn values: narrow the range of
-  `given` until it cannot. Keep the answer within the decimals its format allows (`where: ["decimals(…) <= 2"]`).
-  Placeholders have two braces: `{{G}}`.
-- **Width.** A table with more than three columns and a long formula overflow at 360 px: split the table, break the
-  formula into steps.
-- **A formula in `matching`.** A side that is only a formula has no name for a screen reader: add a word to it.
-- **Writing a page through the shell.** A heredoc with an unquoted delimiter replaces `$…` and `\`. Use your file
-  tool, or `<<'EOF'`.
+1. Use only the fields of the types in the references.
+2. Point every link, data file, image and component to something that exists.
 
-These Markdown references hold the complete, generated field types for every block — never read the raw JSON schema files.
-
-[coding-agent] After each page, run `npx vp build`: a problem is one line `file:line: place (language): what to do`. Fix where
-it points, then go on. Before each commit, run `npx vp check --fix`: it formats the YAML, which the commit hook
-otherwise rejects. `npx --no -- lernapps check` runs everything and names the rule of each finding.
-
-## Read when
-
-- [references/blocks.md](references/blocks.md): before the first page. The blocks and their fields, formulas, images,
-  videos, languages, data files.
-- [references/exercises.md](references/exercises.md): before the first exercise. `generated`, `open-task`, and what a
-  wrong answer is told.
-- [references/structure.md](references/structure.md): before you add or move a chapter or page, and for the fields
-  that put the app on the learning map (`strand`, `competencies`, `recap`, `ahead`, `scope`).
-- [references/language-tasks.md](references/language-tasks.md): before an exercise or the words of a page in a foreign
-  language.
-- [references/components.md](references/components.md): only when the plan names a component.
-- [references/runtime.md](references/runtime.md): when a runtime test fails, for the addresses of pages, and before
-  you write `scope` or rules for the tutor.
-- [references/rules.md](references/rules.md): when a finding names an `explainer-*` rule. Each rule is a short
-  section under its id.
-- Questions with options: skill `lernapps-content-questions`. The self-assessment (`selfAssessment`) comes in Commit,
-  with skill `lernapps-explainer-self-assessment`.

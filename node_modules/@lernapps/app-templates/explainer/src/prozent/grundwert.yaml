@@ -114,3 +114,35 @@ blocks:
         steps:
           - '$G = \frac{W \cdot 100}{p}$'
           - '$G = \frac{{{W}} \cdot 100}{{{p}}} = {{answer}}$, also {{answer}} €.'
+      - type: categorization
+        id: gesucht
+        text: Lies jede Aufgabe. Was ist darin gesucht? Rechne nicht.
+        criterion: Gesuchte Größe
+        categories: [Grundwert, Prozentwert, Prozentsatz]
+        items:
+          - text: Eine Jacke kostet 80 €. Es gibt 25 % Rabatt. Wie viel Geld sparst du?
+            category: Prozentwert
+            hint: Ist das Ganze schon bekannt? Und suchst du das Ganze oder einen Teil davon?
+            reason: Die 80 € sind das Ganze und die 25 % sind bekannt. Gesucht ist der Teil, den du sparst.
+          - text: Von 200 Losen gewinnen 15 %. Wie viele Lose gewinnen?
+            category: Prozentwert
+            hint: Wovon sind die 15 % genommen, und was fehlt dann noch?
+            reason: Alle 200 Lose sind das Ganze. Gesucht ist der Teil, der gewinnt.
+          - text: Von 30 Kindern kommen 12 mit dem Rad. Wie viel Prozent der Kinder sind das?
+            category: Prozentsatz
+            hint: Das Ganze und der Teil stehen schon da. Was fehlt?
+            reason: 30 Kinder sind das Ganze, 12 der Teil. Gesucht ist sein Anteil in Prozent.
+          - text: In einer Klasse fehlen 9 Kinder, das sind 30 %. Wie viele Kinder hat die Klasse?
+            category: Grundwert
+            hint: Sind die 9 Kinder die ganze Klasse oder nur ein Teil davon?
+            reason: Die 9 Kinder sind nur der Teil zu 30 %. Gesucht ist die ganze Klasse.
+          - text: Auf einen Roller gibt es 12 % Rabatt. Du sparst 30 €. Wie viel kostet er ohne Rabatt?
+            category: Grundwert
+            hint: Sind die 30 € der ganze Preis? Wofür stehen die 12 %?
+            reason: Die 30 € sind der gesparte Teil. Gesucht ist der ganze Preis ohne Rabatt.
+        explanation: Das Ganze ist der Grundwert, der Teil davon der Prozentwert, und der Anteil in Prozent ist der Prozentsatz.
+        examples:
+          accepted:
+            - [Prozentwert, Prozentwert, Prozentsatz, Grundwert, Grundwert]
+          rejected:
+            - [Prozentwert, Prozentwert, Prozentsatz, Grundwert, Prozentwert]

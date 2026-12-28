@@ -37,6 +37,7 @@ license: MIT
 | `number` | types a number, within a tolerance |
 | `ordering` | puts items in their fixed order |
 | `matching` | matches left to right |
+| `categorization` | sorts items into 2 to 5 categories by one feature |
 
 - Which pattern fits which competency: skill `lernapps-exercise-patterns`.
 

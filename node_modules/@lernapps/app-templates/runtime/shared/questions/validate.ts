@@ -28,6 +28,8 @@ import {
   type Examples,
   type Matching,
   type Question,
+  acceptedCategories,
+  type Categorization,
 } from "./question.ts";
 
 /** The id of the schema of a question, to refer to it from another schema (with `questionSchemas` added to its validator). */
@@ -48,6 +50,7 @@ export const QUESTION_BRANCH: Readonly<Record<string, string>> = {
   number: "number",
   ordering: "ordering",
   matching: "matching",
+  categorization: "categorization",
 };
 
 /** `["options", "1", "text"]` as `.options[1].text`. */
@@ -262,6 +265,109 @@ function pairsSourceProblems(question: Matching<Text>): QuestionProblem[] {
   return problems;
 }
 
+/** The longest category, in characters: a longer label is usually cut to one item, and then gives it away. */
+const LONGEST_CATEGORY = 40;
+
+/** Whether `text` names `word` as a whole word, in any case. */
+const names = (text: string, word: string) =>
+  new RegExp(`(?<![\\p{L}\\p{N}])${word.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}(?![\\p{L}\\p{N}])`, "iu").test(text);
+
+/**
+ * What a categorization in one language (`question`) gives away or cannot show: a category that is too long, and an
+ * item or a hint that names the item's category and no category that would be wrong.
+ */
+function categoryTextProblems(question: Categorization): QuestionProblem[] {
+  const problems: QuestionProblem[] = [];
+  question.categories.forEach((category, index) => {
+    const length = Array.from(category).length;
+    if (length > LONGEST_CATEGORY) {
+      problems.push({
+        path: ["categories", index],
+        message: `"${category}" has ${length} characters; a category is a word or a short phrase of at most ${LONGEST_CATEGORY} characters`,
+      });
+    }
+  });
+  question.items.forEach((item, index) => {
+    const accepted = acceptedCategories(question, index);
+    for (const field of ["text", "hint"] as const) {
+      const named = question.categories.flatMap((category, at) => (names(item[field], category) ? [at] : []));
+      if (named.length === 0 || !named.every((at) => accepted.includes(at))) continue;
+      const category = question.categories[named[0]!];
+      problems.push({
+        path: ["items", index, field],
+        message:
+          field === "text"
+            ? `the item names its category "${category}" and so gives it away; word the item without it`
+            : `the hint names the category "${category}" and so gives it away; lead to it without naming it`,
+      });
+    }
+  });
+  return problems;
+}
+
+/** What the schema cannot say about the categories of a categorization and which items belong to them (German). */
+function categorizationProblems(question: Categorization): QuestionProblem[] {
+  const problems: QuestionProblem[] = [];
+  const lower = question.categories.map((category) => category.trim().toLowerCase());
+  lower.forEach((category, index) => {
+    if (lower.indexOf(category) !== index) {
+      problems.push({
+        path: ["categories", index],
+        message: `the category "${question.categories[index]}" appears twice`,
+      });
+    }
+  });
+  for (const text of duplicates(question.items.map((item) => item.text))) {
+    problems.push({ path: ["items"], message: `the item "${text}" appears twice` });
+  }
+  const unknown = (name: string) =>
+    `"${name}" is no category; write one of ${question.categories.map((category) => `"${category}"`).join(", ")}`;
+  const used = new Set<string>();
+  question.items.forEach((item, index) => {
+    const others = (item.alsoAccepted ?? []).map((other) => other.category);
+    for (const [at, name] of [item.category, ...others].entries()) {
+      used.add(name);
+      const path = at === 0 ? ["items", index, "category"] : ["items", index, "alsoAccepted", at - 1, "category"];
+      if (!question.categories.includes(name)) problems.push({ path, message: unknown(name) });
+      else if (at > 0 && name === item.category) {
+        problems.push({ path, message: `"${name}" is its category already; list only other categories` });
+      }
+    }
+    for (const name of duplicates(others)) {
+      problems.push({
+        path: ["items", index, "alsoAccepted"],
+        message: `the other category "${name}" appears twice`,
+      });
+    }
+    if (question.categories.every((name) => name === item.category || others.includes(name))) {
+      problems.push({
+        path: ["items", index],
+        message: "every category counts as right, so the item asks nothing; drop one from alsoAccepted or the item",
+      });
+    }
+  });
+  for (const category of question.categories) {
+    if (!used.has(category)) {
+      problems.push({
+        path: ["categories"],
+        message: `no item belongs to "${category}"; add an item for it or remove the category`,
+      });
+    }
+  }
+  const once =
+    question.items.length === question.categories.length &&
+    new Set(question.items.map((item) => item.category)).size === question.categories.length &&
+    question.items.every((item) => item.alsoAccepted === undefined);
+  if (once) {
+    problems.push({
+      path: ["items"],
+      message:
+        "each category has exactly one item: these are pairs, so use matching, or give the categories more items",
+    });
+  }
+  return problems;
+}
+
 /** What the schema cannot say about one question, its texts in German. */
 function questionProblems(question: Question): QuestionProblem[] {
   const problems: QuestionProblem[] = [];
@@ -325,6 +431,9 @@ function questionProblems(question: Question): QuestionProblem[] {
         });
       }
       break;
+    case "categorization":
+      problems.push(...categorizationProblems(question));
+      break;
     case "true-false":
       break;
   }
@@ -352,8 +461,8 @@ function indicesOf(values: readonly unknown[], texts: readonly string[], what: s
 /**
  * An example as the checker receives a learner's answer to `question` (in German): single choice an option, multiple
  * choice a list of options, true/false a boolean, number a number or the text a learner types, ordering the items in
- * the learner's order, matching a list of pairs [left, right]; an option, item or entry by its index from 0 or its
- * text. A complete answer, as the page only checks one.
+ * the learner's order, matching a list of pairs [left, right], categorization a category for each item; an option,
+ * item, entry or category by its index from 0 or its text. A complete answer, as the page only checks one.
  */
 function exampleAnswer(question: Question, example: unknown): ExampleAnswer {
   const expect = (what: string) => ({ problem: `give ${what}` });
@@ -422,6 +531,16 @@ function exampleAnswer(question: Question, example: unknown): ExampleAnswer {
       }
       // for each left entry, the pair whose right entry the learner chose
       answer = question.pairs.map((_pair, index) => rights[lefts.indexOf(index)] ?? -1);
+      break;
+    }
+    case "categorization": {
+      const count = question.items.length;
+      if (!Array.isArray(example) || example.length !== count) {
+        return expect(`a category for each of the ${count} items, in the order written`);
+      }
+      const chosen = indicesOf(example, question.categories, "a category");
+      if (typeof chosen === "string") return { problem: chosen };
+      answer = chosen;
       break;
     }
   }
@@ -512,6 +631,14 @@ export function questionDetails(
       ? { ...problem, path: ["pairsFrom"] }
       : problem,
   );
+  // what gives a category away, in each language: German as a plain problem, another language named
+  if (question.type === "categorization") {
+    for (const lang of ["de", ...languages.filter((language) => language !== "de")]) {
+      const inOne = questionIn(question, lang) as Categorization;
+      // the German names say which category an item has; the texts are those of this language
+      for (const problem of categoryTextProblems(inOne)) own.push(lang === "de" ? problem : { ...problem, lang });
+    }
+  }
   return [...problems, ...own, ...exampleProblems(german, question.examples)];
 }
 

@@ -10,17 +10,15 @@
 - Check each figure in its own image, not in the page image.
 - [coding-agent] Make the images with `npx --no -- lernapps screenshots`.
 - Same conventions (colours, labels, units, orientation) across the app; write them into the guide, "Figures".
-- An interactive component is introduced at its first use with a small scene ("Imagine a car passing a camera that
-  flashes at equal intervals."), then what learners see, then what they operate. Later uses name only the task.
+- An interactive component is introduced at its first use with a small scene, then what learners see, then what they operate. Later uses name only the task.
 - A component looks and works the same on every page: controls, terms, labels, line kinds. One row per component in
   the guide: name, scene and page of its introduction, controls, terms, labels.
-- Show nothing the app never uses: no legend entry, slider, quantity or term the page does not need (a legend "heat"
-  on a page without friction).
+- Show nothing the app never uses: no legend entry, slider, quantity or term the page does not need.
 - The same figures work in a quiz question (`material`, skill `lernapps-content-questions`): an image of `src/images/` with
   `alt`, `caption`, `source` and `licence`.
 
 ## Story scenes (younger learners)
 
-- Only where the story has drawn children. Start from `story-characters.svg` in this folder (the two children of the French app): copy it,
+- Only where the story has drawn children. Start from `story-characters.svg` in this folder (two children): copy it,
   keep the style, change the children's looks to your own, change the scene. Write names, looks and style into the guide, "Figures". One scene per page, the characters
   in the same places, the words they say in the page's text.

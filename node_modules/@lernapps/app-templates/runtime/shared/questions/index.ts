@@ -1,5 +1,5 @@
 // The questions of a lernapps app, for every archetype that has them (@lernapps/app-templates/questions), at build
-// time and in Node: the six types of question and their checker, the schema of a question for a `$ref` from another
+// time and in Node: the seven types of question and their checker, the schema of a question for a `$ref` from another
 // schema, the validation of one question, the rendering of its controls and of its solution without JavaScript, and
 // the messages. In the browser, startQuestion (@lernapps/app-templates/questions/engine) makes a rendered question
 // live; the end-to-end helpers are in @lernapps/app-templates/questions/e2e. A page embeds a question as

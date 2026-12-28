@@ -17,10 +17,14 @@ For each figure, model and component, answer: What is the whole? What do its par
 change, and what stays the same? How does that lead to what the page says? What do I enter afterwards? Then: Does the
 page start from something I know? Does it explain each word where it first needs it? Does the text name only what the
 page has? Does anything give the answer away before "Prüfen"? Does it talk to me as someone of my age? Where did I
-read the same thing twice? Where did I want to skip ahead? Where did I do more than tick? Which exercise could I
+read the same thing twice, also in other words (text, table, box)? Where did I want to skip ahead? Where did I do more than tick? Which exercise could I
 solve without the page?
 
-Report, short: per figure or component the questions it leaves open, quoting the page; every exercise I solved
+Then two questions, always. First: what was this page for, and how do its parts belong together? Answer in your own
+words, without the title. Second, for each open task: write an answer, then check it with the list of points alone. Is
+each point clear enough to decide yes or no? Does it name what must be in the answer?
+
+Report, short: your answers to the two questions; per figure or component the questions it leaves open, quoting the page; every exercise I solved
 without the page, quoted; every sentence where you ask "Wieso?", "Was hat das damit zu tun?" or
 "Was heißt das?", quoted; every place where you were stuck or guessed, with what you did; nothing else.
 ```

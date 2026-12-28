@@ -54,6 +54,13 @@ export async function giveAnswer(page: Page, item: Question, answer: Answer): Pr
       }
       break;
     }
+    case "categorization": {
+      if (typeof answer !== "object") throw new Error(`${item.id}: a categorization answer is a list`);
+      for (const [index, category] of answer.entries()) {
+        await form.locator(`li[data-item="${index}"] input[value="${category}"]`).check();
+      }
+      break;
+    }
     case "matching": {
       if (typeof answer !== "object") throw new Error(`${item.id}: a matching answer is a list`);
       for (const [index, value] of answer.entries()) {

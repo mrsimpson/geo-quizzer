@@ -252,6 +252,7 @@ const QUESTIONS: ReadonlySet<string> = new Set([
   "number",
   "ordering",
   "matching",
+  "categorization",
 ]);
 
 /** An exercise of a page, where it is, and how many numbered tasks it has (0 for one without numbers). */

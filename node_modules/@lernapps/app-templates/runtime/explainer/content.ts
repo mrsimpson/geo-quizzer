@@ -414,7 +414,9 @@ export const isExercise = (block: Block): block is Exercise =>
   block.type === "open-task" ||
   block.type === "language-task" ||
   block.type === "speaking-task" ||
-  ["single-choice", "multiple-choice", "true-false", "number", "ordering", "matching"].includes(block.type);
+  ["single-choice", "multiple-choice", "true-false", "number", "ordering", "matching", "categorization"].includes(
+    block.type,
+  );
 
 /** The anchor of a term in the glossary: the German term in lower case, umlauts spelled out, hyphens for the rest. */
 export function termId(term: Text): string {

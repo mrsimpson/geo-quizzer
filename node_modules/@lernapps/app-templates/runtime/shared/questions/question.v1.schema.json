@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "urn:lernapps:schema:question.v1",
   "title": "A question of a lernapps app",
-  "description": "One question of the six types (single-choice, multiple-choice, true-false, number, ordering, matching) as the quiz's question bank and the explainer's exercises write it. Use #/$defs/question for one question; the schemas of the quiz and of the explainer refer to it.",
+  "description": "One question of the seven types (single-choice, multiple-choice, true-false, number, ordering, matching, categorization) as the quiz's question bank and the explainer's exercises write it. Use #/$defs/question for one question; the schemas of the quiz and of the explainer refer to it.",
   "$defs": {
     "question": {
       "type": "object",
@@ -15,7 +15,7 @@
         },
         "type": {
           "description": "The kind of question.",
-          "enum": ["single-choice", "multiple-choice", "true-false", "number", "ordering", "matching"]
+          "enum": ["single-choice", "multiple-choice", "true-false", "number", "ordering", "matching", "categorization"]
         },
         "text": {
           "description": "The question, complete in itself.",
@@ -132,12 +132,26 @@
           "then": {
             "$ref": "#/$defs/matching"
           }
+        },
+        {
+          "if": {
+            "type": "object",
+            "properties": {
+              "type": {
+                "const": "categorization"
+              }
+            },
+            "required": ["type"]
+          },
+          "then": {
+            "$ref": "#/$defs/categorization"
+          }
         }
       ],
       "unevaluatedProperties": false
     },
     "examples": {
-      "description": "Optional: test cases for the build, never shown to learners. Before you write the question, note which answers fulfil its text and which typical wrong answers there are; write the other correct answers the text allows (also those other than the one you marked) into accepted, the typical wrong ones into rejected. The build runs each through the same check the page uses and fails when it accepts a rejected answer or rejects an accepted one: then the question checks something other than what its text asks (e.g. an ordering whose text says the order does not matter), so change the question or its text. An answer as the learner gives it, by the type: single-choice an option; multiple-choice a list of options, e.g. [0, 2]; true-false true or false; number a number, or the text as a learner types it, e.g. \"12,5\"; ordering every item in the learner's order; matching a list of pairs [left, right], one for each left entry. An option, item or entry is its index from 0 in the order written, or its text as written (in German). A number's mistakes and the info of wrong options already count as rejected.",
+      "description": "Optional: test cases for the build, never shown to learners. Before you write the question, note which answers fulfil its text and which typical wrong answers there are; write the other correct answers the text allows (also those other than the one you marked) into accepted, the typical wrong ones into rejected. The build runs each through the same check the page uses and fails when it accepts a rejected answer or rejects an accepted one: then the question checks something other than what its text asks (e.g. an ordering whose text says the order does not matter), so change the question or its text. An answer as the learner gives it, by the type: single-choice an option; multiple-choice a list of options, e.g. [0, 2]; true-false true or false; number a number, or the text as a learner types it, e.g. \"12,5\"; ordering every item in the learner's order; matching a list of pairs [left, right], one for each left entry; categorization a list with a category for each item, in the order written. An option, item or entry is its index from 0 in the order written, or its text as written (in German). A number's mistakes and the info of wrong options already count as rejected.",
       "type": "object",
       "additionalProperties": false,
       "minProperties": 1,
@@ -300,6 +314,78 @@
               },
               "right": {
                 "$ref": "urn:lernapps:schema:text.v1#/$defs/text"
+              }
+            }
+          }
+        }
+      }
+    },
+    "categorization": {
+      "type": "object",
+      "description": "The learner puts each item into one of the categories, sorted by the one criterion named. Use it when several items share a category. For pairs, one item to one partner, use matching; for one item with its options, single-choice or multiple-choice; for a sequence, ordering. All categories name the same kind of feature (all word classes, or all causes: never a cause beside a place), and each item belongs, by what the page taught, to exactly one of them. Where categories do overlap, make that the point: say so in the question and give alsoAccepted with its reason. In mathematics the definition decides where an item belongs; in language, history or biology the author decides it and must check it. With only two categories a wrong answer tells the right one: consider true-false or multiple-choice, or a third category if one fits the subject; never invent one to fill up. The page shows the items mixed and the categories in the order written, and does not say how many items belong to one.",
+      "required": ["criterion", "categories", "items"],
+      "properties": {
+        "criterion": {
+          "description": "The one feature the items are sorted by, a noun or a short phrase without article, shown to the learner as \"Merkmal: …\", e.g. \"Wortart\" or \"Art des Winkels\". Every category is a value of it.",
+          "$ref": "urn:lernapps:schema:text.v1#/$defs/text"
+        },
+        "categories": {
+          "description": "The categories, in the order the page shows them: each a word or a short phrase of at most 40 characters in each language, without reference to a particular item (a label cut to one item gives it away), e.g. \"Verb\", not \"Verb, das eine Bewegung ausdrückt\". Each needs an item that belongs or may belong to it.",
+          "type": "array",
+          "minItems": 2,
+          "maxItems": 5,
+          "items": {
+            "$ref": "urn:lernapps:schema:text.v1#/$defs/text"
+          }
+        },
+        "items": {
+          "description": "The things to sort, 3 to 10. The page mixes them.",
+          "type": "array",
+          "minItems": 3,
+          "maxItems": 10,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["text", "category", "hint", "reason"],
+            "properties": {
+              "text": {
+                "description": "The item as the learner reads it. It must not name its category.",
+                "$ref": "urn:lernapps:schema:text.v1#/$defs/text"
+              },
+              "category": {
+                "description": "The category it belongs to, written as in categories (in a quiz or page in several languages, the German name).",
+                "type": "string",
+                "minLength": 1
+              },
+              "hint": {
+                "description": "What a learner who put it elsewhere reads: a question or a thing to look at that leads to the answer, without naming the right category, e.g. \"Kannst du einen Artikel davorsetzen?\".",
+                "$ref": "urn:lernapps:schema:text.v1#/$defs/text"
+              },
+              "reason": {
+                "description": "Why it belongs to its category, in one or two sentences. Shown once every item is right, or with the solution.",
+                "$ref": "urn:lernapps:schema:text.v1#/$defs/text"
+              },
+              "alsoAccepted": {
+                "description": "Optional, for a borderline item: other categories that count as right, each with why one can see it so. Say in the question that an item may fit two categories.",
+                "type": "array",
+                "minItems": 1,
+                "maxItems": 4,
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": ["category", "reason"],
+                  "properties": {
+                    "category": {
+                      "description": "A category other than the item's, written as in categories.",
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "reason": {
+                      "description": "Why this category is defensible too.",
+                      "$ref": "urn:lernapps:schema:text.v1#/$defs/text"
+                    }
+                  }
+                }
               }
             }
           }
