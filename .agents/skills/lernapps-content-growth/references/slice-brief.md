@@ -6,7 +6,8 @@ Fill the brackets. Send everything in the block to each sub-agent.
 Add the chapter/round "<title>" to the lernapps app in <repo>, on the branch <branch>, in your own git worktree.
 
 Read first, in this order: .agents/skills/app-content/SKILL.md (it takes precedence), then the skills
-lernapps-<archetype> and lernapps-cli; for questions with options also lernapps-content-questions.
+lernapps-<archetype> and lernapps-cli; for an explainer also references/rules.md of lernapps-explainer-design; for
+questions with options also lernapps-content-questions.
 
 Competencies, one slice each, in this order:
 1. "Ich kann …" (<id of the map> | none)

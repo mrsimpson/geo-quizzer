@@ -309,6 +309,7 @@
             "number",
             "ordering",
             "matching",
+            "categorization",
             "generated",
             "open-task",
             "language-task",
@@ -603,6 +604,20 @@
             "properties": {
               "type": {
                 "const": "matching"
+              }
+            },
+            "required": ["type"],
+            "type": "object"
+          },
+          "then": {
+            "$ref": "urn:lernapps:schema:question.v1#/$defs/question"
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "categorization"
               }
             },
             "required": ["type"],

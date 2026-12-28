@@ -80,7 +80,7 @@ function quizSuite(bank: string, part: "content" | "runtime"): void {
           await page.goto(`./#${questionId(item)}`);
           await expect(question(page, item)).toBeVisible();
           await expect(page.locator(".question:visible")).toHaveCount(1);
-          await expect(question(page, item).locator("legend")).toHaveText(item.text);
+          await expect(question(page, item).locator("legend.question-text")).toHaveText(item.text);
           if (item.material !== undefined) await expectMaterial(page, item);
         });
       }
@@ -91,7 +91,7 @@ function quizSuite(bank: string, part: "content" | "runtime"): void {
         test("every question and its solution can be read", async ({ page }) => {
           await page.goto("./");
           for (const item of quiz.questions) {
-            await expect(question(page, item).locator("legend")).toHaveText(item.text);
+            await expect(question(page, item).locator("legend.question-text")).toHaveText(item.text);
             await expectMaterial(page, item, { loaded: false });
             await expectBackground(page.locator(`#loesung-${item.id}`), item);
           }
@@ -227,7 +227,7 @@ function quizSuite(bank: string, part: "content" | "runtime"): void {
               await expect(page.locator("h1")).toHaveText(local.title);
               await expect(page.locator("#loesungen h2")).toHaveText(words.solutions);
               for (const item of local.questions) {
-                await expect(question(page, item).locator("legend")).toHaveText(item.text);
+                await expect(question(page, item).locator("legend.question-text")).toHaveText(item.text);
                 await expectMaterial(page, item, { loaded: false });
                 await expectBackground(page.locator(`#loesung-${item.id}`), item);
               }

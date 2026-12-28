@@ -1,45 +1,23 @@
-# Explainer rules for planning
+# Rules for planning and writing a page
 
-The rules a page is planned by. The review reads each page against them; a finding names its rule.
+## How a page teaches
 
-## What a page holds
-
-### `topic-has-exercises`: Every page has exercises
+### One question holds the app together
 
 ```rule
-id: topic-has-exercises
-scope: archetype:explainer
-severity: error
-```
-
-- Every page has at least one exercise that practises what the page explains, with solution or feedback; best in a
-  last section "Übung".
-- Except a recap page (`recap`, format 2): it repeats one or several prerequisites the app does not practise and needs
-  no exercise; one or two to check what it repeats are fine, three are not. A page that practises is no recap page:
-  give it `competencies`.
-
-### `prefer-built-in-block`: A component only where no block fits
-
-```rule
-id: prefer-built-in-block
+id: explainer-guiding-question
 scope: archetype:explainer
 severity: hint
 ```
 
-- Built-in blocks and exercises first. A component only for what none can express; say why in the plan.
+1. Choose one question learners would ask and every chapter answers in part. Fractions: "Wie teile ich etwas gerecht,
+   das nicht aufgeht?"
+2. Ask it in `intro`.
+3. On the first learning page of each chapter, say what the chapter before found out and what is still open.
+4. On the last page of each chapter, say what it adds to the answer; on the last page of the app, answer the question.
+5. Leave out an exercise or component that serves neither the question of its page nor the guiding one.
 
-`lernapps check` (`validate.mjs`) counts on each page (the full rules: skill `lernapps-explainer`, `references/rules.md`):
-
-- `explainer-text-load`: at most 350 words to read and 350 in tasks and feedback, at most 4 text blocks in a row, a
-  figure, table or exercise within the first 4 blocks; a reading text counts apart (600 words).
-- `explainer-interaction`: at least four exercises, not three quarters or more guessable choices, not all of one kind.
-- `explainer-repetition`: each thing once; repeat on purpose in another form (text, task, table) to deepen it.
-- `explainer-page-variety`: from four pages on, no one set of exercise kinds on half of the pages or more.
-- `explainer-visual`: half of the pages or more have a figure, formula, code, quote, timeline, video or component.
-
-## How a page teaches
-
-### `explainer-page-goal`: A page says what learners will be able to do
+### A page says why its topic matters
 
 ```rule
 id: explainer-page-goal
@@ -47,11 +25,13 @@ scope: archetype:explainer
 severity: hint
 ```
 
-- Near its start each page says, in the learner's words, what they will be able to do after it, and how it builds on
-  the page before (or on what they know, for a chapter's first page).
-- The page ends where it said: its exercises check that goal, and it says what comes next.
+1. Take up the page before, or on the first page of a chapter what learners know.
+2. Show in a situation from their life what goes wrong or stays open without the topic. "Danach kannst du …" may follow
+   it, never replace it.
+3. Let the exercises settle this situation or one like it.
+4. End with what comes next.
 
-### `explainer-learner-start`: Start where learners stand
+### Start where learners stand
 
 ```rule
 id: explainer-learner-start
@@ -59,13 +39,11 @@ scope: archetype:explainer
 severity: hint
 ```
 
-- Start each page from what learners of the grade know: the competencies its competency `requires` in the map, and
-  their everyday life.
-- Link the new idea to it with an analogy or a situation. Say where the analogy stops; two analogies for one idea:
-  say what they share and where they differ.
-- Explain a term where it is first needed. A definition box only where the page needs one.
+1. Start the explanation from what learners know: the competencies this one `requires`, or their everyday life.
+2. Link the new idea to it with a situation or an analogy. Say where the analogy stops.
+3. Explain a term where it is first needed.
 
-### `explainer-one-step`: One new step per page
+### One new step per page
 
 ```rule
 id: explainer-one-step
@@ -73,11 +51,11 @@ scope: archetype:explainer
 severity: hint
 ```
 
-- A page adds one new idea: one statement its exercises check. A figure with several readings can bring several.
-- Nothing of a later competency (`requires` in the map) or page, also not among the options of an exercise.
-- A second way to the same result is fine when it has its own derivation and example; one example per box.
+1. Teach one new idea: one statement that the exercises check.
+2. Use nothing of a later page or competency, not even among the options of an exercise.
+3. Put one example into a box. A second way to the same result needs its own derivation and example.
 
-### `explainer-exercise-progression`: Exercises go from recognising to applying
+### Exercises go from recognising to applying
 
 ```rule
 id: explainer-exercise-progression
@@ -85,39 +63,13 @@ scope: archetype:explainer
 severity: hint
 ```
 
-Recognising what the page showed is not yet knowing it. Learners need to use it where the page did not.
+1. Order the exercises: recognise what the page showed, apply it with other values, use it in a new situation (another
+   context, the reverse question).
+2. Make the last checked exercise the hardest by its thinking (a borderline case, a reason, two rules at once), not by
+   more items.
+3. Count a `generated` exercise by the range of its tasks: one kind of task is one level.
 
-- A page's exercises go from easy to harder: first recognise or repeat what the page showed, then apply it with other
-  values, then in a new situation (another context, a word problem, the reverse question).
-- A `generated` exercise counts by the range of its tasks; one kind of task alone is one level.
-- Even the easiest needs the page (`exercise-needs-the-page`).
-
-### `explainer-honest-headings`: Headings say what the section does
-
-```rule
-id: explainer-honest-headings
-scope: archetype:explainer
-severity: hint
-```
-
-A heading is a promise. "Ausprobieren" over a figure to look at sends learners looking for a control.
-
-- Section ids stay fixed across pages; titles fit what the section does on that page. "Ausprobieren" only where
-  learners operate something. A heading that promises an action the section does not offer misleads.
-
-### `explainer-age-appropriate`: Address fits the age
-
-```rule
-id: explainer-age-appropriate
-scope: archetype:explainer
-severity: hint
-```
-
-- Tone, examples and length fit the grade: younger learners get short sentences and things from their day; older
-  learners are not talked down to and get situations of their own world.
-- The same "du" or "Sie" throughout, as the content guide says.
-
-### `explainer-story-carries`: A story carries the pages
+### A story carries the pages
 
 ```rule
 id: explainer-story-carries
@@ -125,14 +77,98 @@ scope: archetype:explainer
 severity: hint
 ```
 
-- An explainer with a story: each page takes it on from the page before and ends with the next step; its tasks are
-  steps of the story, and what is learned is used in it.
-- The form fits age and subject, a person is not required (up to class 6 drawn children, or a place or a task; 7-9
-  messages or a dialogue; 10 up a real case). A page without its scene or case has no story on it.
+Only for an app with a story. Its form by age: "Propose a story" of skill `lernapps-map-assignment`.
 
-## Figures and controls
+1. Take the story on from the page before, and end each page with its next step.
+2. Make the tasks steps of the story that use what is learned.
 
-### `explainer-representation-explained`: Each figure and model says what it means
+## What a page holds
+
+### Every page has exercises
+
+```rule
+id: topic-has-exercises
+scope: archetype:explainer
+severity: error
+```
+
+1. Give every page at least one exercise that practises what the page explains.
+2. A recap page needs none and may have two that check what it repeats.
+
+### A component only where no block fits
+
+```rule
+id: prefer-built-in-block
+scope: archetype:explainer
+severity: hint
+```
+
+1. Write a component only for what no block or exercise can show or check, such as reading a value off a scale.
+
+`lernapps check` (`validate.mjs`) counts the next five.
+
+### A page is not mostly text
+
+```rule
+id: explainer-text-load
+scope: tooling
+severity: hint
+```
+
+1. At most 350 words to read, and 350 in tasks and feedback.
+2. At most 4 text blocks in a row.
+3. A figure, table or exercise within the first 4 blocks.
+4. Put the comment line `# reading-text` directly above the block (or section) of a text the page is about. It counts
+   apart, with at most 600 words.
+
+### Each thing explained once
+
+```rule
+id: explainer-repetition
+scope: tooling
+severity: hint
+```
+
+1. Explain a thing in one running text, not again in a table, a box "Merke" or a box of typical mistakes.
+2. Repeat it only in exercises, each time with a new case.
+3. The check finds the same words only: more than 10 phrases of five words in two text blocks, or in two exercises of
+   one type.
+
+### Learners do more than tick
+
+```rule
+id: explainer-interaction
+scope: tooling
+severity: hint
+```
+
+1. At least four exercises on a page; a component counts.
+2. Not all of one kind.
+3. Without a component, fewer than three quarters `single-choice`, `multiple-choice` or `true-false`.
+
+### Pages do not all practise alike
+
+```rule
+id: explainer-page-variety
+scope: tooling
+severity: hint
+```
+
+1. From four pages on, use the same set of exercise kinds on fewer than half of the pages.
+
+### Something to look at
+
+```rule
+id: explainer-visual
+scope: tooling
+severity: hint
+```
+
+1. Give at least half of the pages a figure, formula, code, quote, timeline, video or component; no table.
+
+## Figures and components
+
+### Each figure and model says what it means
 
 ```rule
 id: explainer-representation-explained
@@ -140,17 +176,14 @@ scope: archetype:explainer
 severity: hint
 ```
 
-- Each figure, diagram and component shows what the text next to it explains. Before learners use it, the text
-  answers the questions that apply: What is the whole or the reference? What do its parts, colours and marks mean?
-  How does it lead to the statement of the page? What do they enter or check afterwards? (What learners change in a
-  component: rule `explainer-control-purpose`.)
-- The caption says what to look at; `alt` says what the figure shows. Legend, colours, marks and text name the same
-  things; a mark does not look like a sign it is not. Several figures: a visible label says which is which. A figure
-  to read values from has a scale.
-- Where learners commonly misread a figure (a graph taken for a picture of the path, a longer bar for a larger
-  number) or confuse a rule, the text names it, in a box "Merke" before the exercises.
+1. Before a figure, table or component, write the question it answers.
+2. Before learners use it, say what applies: the whole, the meaning of parts, colours and marks, how it leads to the
+   statement of the page, what to enter afterwards.
+3. Say in the caption what to look at, in `alt` what the figure shows.
+4. Use the same names in legend, marks and text. Label each of several figures. Values to read off need a scale.
+5. Name a common misreading of the figure before the exercises.
 
-### `explainer-control-purpose`: Every control has a visible purpose
+### Every control has a visible purpose
 
 ```rule
 id: explainer-control-purpose
@@ -158,12 +191,12 @@ scope: archetype:explainer
 severity: hint
 ```
 
-- The page names each control of a component, says what to do with it and what to watch, on every page that has
-  it. A reset or a "next" whose label says what it does needs no words. Each control changes something learners can see; one that changes nothing in a view on purpose says so there.
-- The start state shows what stays the same; the next action changes it. After each change, labels, limits and
-  positions agree. What learners compare stays in view.
+1. On every page with the component, name each control (but not a reset or a "next"), what to do with it and what to watch.
+2. Let each control change something visible, or say why nothing changes.
+3. Show in the start state what stays the same.
+4. Keep labels, limits and positions in agreement after each change, and what learners compare in view.
 
-### `explainer-text-figure-agree`: Text, figure and task tell the same
+### Text, figure and task tell the same
 
 ```rule
 id: explainer-text-figure-agree
@@ -171,10 +204,10 @@ scope: archetype:explainer
 severity: hint
 ```
 
-- Text, figure and task use the same numbers and the same whole. A switch to another example is announced.
-- The text names only views, tools and controls the page has.
+1. Use the same numbers and the same whole in text, figure and task. Announce a switch.
+2. Name only views, tools and controls the page has.
 
-### `explainer-figure-hides-answer`: The figure does not give the answer away
+### The figure does not give the answer away
 
 ```rule
 id: explainer-figure-hides-answer
@@ -182,57 +215,7 @@ scope: archetype:explainer
 severity: error
 ```
 
-- A task's figure shows what is given, never the answer. Its caption and `alt` name what is given, not the value
-  to find. The one exception is the `alt` of a `labelled-figure`: it names every marker with its part. The visible
-  figure of a labelling task has no legend (`legend: false`); a figure in a block that explains has one.
-- An exercise component shows nothing before "Prüfen" that answers the task: no counter or live sentence that states
-  what is checked, no mark on the right spot. What learners need while they work (how many they marked) is fine
-  when the task asks something else.
-- Neither the task's text nor its caption repeats an option.
-- A labelling task asks what the page taught, not what the picture shows.
-
-## Numbers, mistakes and sources
-
-### `explainer-plausible-numbers`: Numbers that fit the story
-
-```rule
-id: explainer-plausible-numbers
-scope: archetype:explainer
-severity: warning
-```
-
-- Ranges fit the thing (prices in whole cents, people whole); preconditions rule out misfits (90.91 people).
-
-### `explainer-mistakes-diagnosed`: Typical mistakes with their message
-
-```rule
-id: explainer-mistakes-diagnosed
-scope: archetype:explainer
-severity: hint
-```
-
-- Computed tasks list real mistakes. Each message says what went wrong and how to fix it ("Du hast vergessen, durch
-  100 zu teilen", not "Falsch").
-- An exercise component does the same: its `reason` names the mistake a wrong answer shows, not only that it is
-  wrong.
-
-### `explainer-steps-explain`: A solution step explains
-
-```rule
-id: explainer-steps-explain
-scope: archetype:explainer
-severity: hint
-```
-
-- Each step uses the numbers of the task and gives its reason. "Setze die Angaben in die Regel ein" explains nothing.
-- Given values are shown worked out, unless working them out is the exercise.
-
-### `explainer-quote-sourced`: Quotes exact, with their origin
-
-```rule
-id: explainer-quote-sourced
-scope: archetype:explainer
-severity: warning
-```
-
-- Quote exactly. Name its origin (author, work, year), source and licence.
+1. In the figure of a task, its caption and `alt`, show what is given, never what to find. Only the `alt` of a
+   `labelled-figure` names every marker with its part.
+2. In an exercise component, show nothing before "Prüfen" that states or marks what is checked.
+3. Do not repeat an option in the text of the task.

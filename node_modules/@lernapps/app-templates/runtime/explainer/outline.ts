@@ -360,7 +360,10 @@ function walk(
           answers:
             question.type === "single-choice" || question.type === "multiple-choice"
               ? question.options.filter((option) => option.correct).map((option) => shownText(option.text))
-              : [plainText(answerText(question, lang, renderWithFormulas))],
+              : question.type === "categorization"
+                ? // the solution gives each item its category and why
+                  question.items.map((item) => shownText(`${item.text} ${item.category}: ${item.reason}`))
+                : [plainText(answerText(question, lang, renderWithFormulas))],
         });
       }
     }

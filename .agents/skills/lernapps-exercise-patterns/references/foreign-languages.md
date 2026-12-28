@@ -40,7 +40,7 @@ severity: hint
 
 ## Strand app or unit app
 
-- The maps of the foreign languages and German say `explainerFocus: competency`: their strands (words, grammar,
+- The maps of the foreign languages say `explainerFocus: competency`: their strands (words, grammar,
   communication, …) only illustrate. Other subjects say `strand`: one app, one strand.
 - A strand app (`strand: <subject>/<strand>`): e.g. the forms of one tense.
 - A unit app (`subject: <subject>`): a unit of the class, e.g. "Einkaufen", with its words, grammar and phrases from
@@ -52,6 +52,27 @@ severity: hint
 - At the entry: what learners bring from earlier units goes on a recap page before the first page that needs it
   (`recap: <subject>/<competency>`), or the page links it on the map. `lernapps check` (`validate.mjs`) names each missing one
   (`prerequisites-in-order`).
+
+## From the map to an assignment
+
+Adds to skill `lernapps-map-assignment`; the numbers are its sections.
+
+1. Ask (1): also the year of the course.
+2. Band (2): the course counts, not the school year. Year y of n years → part ⌊3(y − ½)/n⌋ + 1, and parts 1, 2, 3 are
+   5-6, 7-8, 9-10. n counts the years up to class 10; unclear → ask. A second language from class 7 has n = 4; its first
+   year is part 1, so 5-6.
+3. What the archetype can practise (3): in English, French, Spanish and Italian also listening and speaking, with
+   dictations, listening tasks with AI voices, and speaking tasks in which the learner records themself and rates the
+   pronunciation (skill `lernapps-audio`); nothing judges how a learner speaks. In another language pronunciation becomes
+   reading: which letters sound how (phonetic signs only if the teacher wants them).
+4. Hidden prerequisites (3): words and forms ("I am 12" needs numbers; pronouns need a verb to stand in). Besides the
+   other ways out, use one as a fixed phrase: learnt whole, its grammar not explained ("je m'appelle"), it needs nothing.
+5. A page ahead (3): "il faut que" with the subjunctive (`subjonctif-il-faut-que`) before its forms
+   (`subjonctif-bildung`).
+6. The assignment (5): "Stand" is the year of the course; "Sprache der Seiten" names both languages ("German
+   explanations, French examples"); "Übungen" says whether listening and speaking are in, "Was die App nicht kann" that
+   nothing checks how a learner speaks. Add a line "Wörter: <the basic vocabulary page and the level>"; in the plan it
+   goes into "Content method", as the source of the words.
 
 ## Kinds of competency
 

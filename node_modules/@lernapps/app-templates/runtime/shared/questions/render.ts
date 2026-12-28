@@ -15,7 +15,16 @@ import en from "./messages/en.json" with { type: "json" };
 import { escape } from "../html.ts";
 import { literalText } from "../text/pieces.ts";
 import { localeOf, textsIn, type Language } from "../languages.ts";
-import { choiceOrder, mixed, questionId, rightEntries, type Link, type Question } from "./question.ts";
+import {
+  categoryOrder,
+  choiceOrder,
+  mixed,
+  questionId,
+  rightEntries,
+  type Categorization,
+  type Link,
+  type Question,
+} from "./question.ts";
 
 export type QuestionMessages = typeof de;
 /** The texts of a question for learners in each language it has them: an app may declare only these languages. */
@@ -32,6 +41,7 @@ export const INCOMPLETE_MESSAGE: Readonly<Record<Question["type"], keyof Questio
   number: "incompleteNumber",
   ordering: "incompleteOrdering",
   matching: "incompleteMatching",
+  categorization: "incompleteCategorization",
 };
 
 /** What rendering in one language needs: its texts and its numbers. */
@@ -128,8 +138,35 @@ function controls(question: Question, { t }: Words, format: Format, describe?: D
         `</ul>`,
       ].join("\n");
     }
+    case "categorization":
+      // for each item a group of radio buttons, one per category, in the author's order
+      return [
+        `<p class="question-hint">${t("categorizeHint")} <strong class="question-criterion">${format(question.criterion)}</strong></p>`,
+        `<ul class="question-categorize">`,
+        ...itemOrder(question).map((index) => {
+          const categories = question.categories.map((category, at) => {
+            const spoken = describe?.(category);
+            const label = spoken === undefined ? "" : ` aria-label="${escape(spoken)}"`;
+            return `<label class="question-category"><input type="radio" name="${name}-${index}" value="${at}"${label}> <span>${format(category)}</span></label>`;
+          });
+          return [
+            `<li data-item="${index}">`,
+            `<fieldset><legend>${format(question.items[index]?.text ?? "")}</legend>`,
+            `<div class="question-categories">${categories.join("")}</div>`,
+            `</fieldset></li>`,
+          ].join("");
+        }),
+        `</ul>`,
+      ].join("\n");
   }
 }
+
+/** The order in which the items of a categorization show, in its controls and its solution. */
+export const itemOrder = (question: Categorization): number[] =>
+  categoryOrder(
+    question.items.map((item) => item.category),
+    question.id,
+  );
 
 /**
  * How one question renders: in a `div` on its own or an `li` of a list, with or without a button to the next one;
@@ -226,6 +263,8 @@ function rightAnswerText(question: Question, { t, numbers }: Words, format: Form
       return question.items.map((item, index) => `${index + 1}. ${format(item)}`).join(", ");
     case "matching":
       return question.pairs.map((pair) => `${format(pair.left)} – ${escape(literalText(pair.right))}`).join("; ");
+    case "categorization":
+      return question.items.map((item) => `${format(item.text)} – ${format(item.category)}`).join("; ");
   }
 }
 
@@ -250,6 +289,7 @@ function moreLink(link: Link, more: string): string {
 /** Every option with its background, the right ones marked; the engine marks the learner's choice. */
 function optionInfo(question: Question, words: Words, format: Format): string {
   const { t } = words;
+  if (question.type === "categorization") return categoryInfo(question, words, format);
   if (question.type !== "single-choice" && question.type !== "multiple-choice") {
     return `<p><strong>${t("rightAnswer")}</strong> ${rightAnswerText(question, words, format)}</p>`;
   }
@@ -265,6 +305,26 @@ function optionInfo(question: Question, words: Words, format: Format): string {
         option.link === undefined ? "" : `<p>${external(option.link)}</p>`,
         `</li>`,
       ].join("");
+    }),
+    `</ul>`,
+  ].join("\n");
+}
+
+/**
+ * Every item with its category and why, and each other category that counts with its reason; the engine marks the
+ * learner's choice. In the order of the controls.
+ */
+function categoryInfo(question: Categorization, { t }: Words, format: Format): string {
+  return [
+    `<p><strong>${t("rightAnswer")}</strong></p>`,
+    `<ul class="question-infos question-sorted">`,
+    ...itemOrder(question).map((index) => {
+      const item = question.items[index]!;
+      const lines = [{ category: item.category, reason: item.reason }, ...(item.alsoAccepted ?? [])].map(
+        ({ category, reason }, at) =>
+          `<p class="question-sorted-into" data-category="${question.categories.indexOf(category)}">${at === 0 ? "" : `${t("alsoRight")} `}<strong>${format(category)}</strong>: ${format(reason)}</p>`,
+      );
+      return `<li class="question-info question-info-right" data-item="${index}"><p class="question-info-head">${format(item.text)}</p>${lines.join("")}</li>`;
     }),
     `</ul>`,
   ].join("\n");

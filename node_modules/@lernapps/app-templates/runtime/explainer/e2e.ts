@@ -217,7 +217,7 @@ async function expectExercises(page: Page, item: PageOutline): Promise<void> {
         elements.map((element) => {
           const fold = (text: string | null) => (text ?? "").replace(/\s+/g, " ").trim();
           const own = element.classList.contains("explainer-question")
-            ? [...element.querySelectorAll("legend")]
+            ? [...element.querySelectorAll("legend.question-text")]
             : element.classList.contains("explainer-open-task")
               ? [...element.querySelectorAll(":scope > .explainer-open-task-text")]
               : element.classList.contains("explainer-language-task")
@@ -1373,6 +1373,8 @@ const feedback = (page: Page, id: string) => page.locator(`[id="${id}"] .questio
 function reasonFor(question: Question, answer: Answer): string {
   const quiz = questionMessagesIn("de");
   const [first] = retryReasons(question, answer);
+  // a categorization gives each hint beside its item, without naming the item
+  if (first !== undefined && question.type === "categorization") return shownText(first.text);
   if (first !== undefined) {
     if (first.option === undefined) return shownText(first.text);
     // the option with a colon after it, none when it ends a sentence (engine.ts)
@@ -1407,6 +1409,32 @@ async function wrongThenSolution(page: Page, exercise: string, question: Questio
   await expect(item.locator(".question-reveal")).toBeFocused();
 }
 
+/**
+ * A categorization with one item put wrong: that item is marked and has its hint, no reason shows; changing it takes
+ * the mark, the hint and the verdict away.
+ */
+async function expectItemMarked(
+  page: Page,
+  exercise: string,
+  question: Extract<Question, { type: "categorization" }>,
+): Promise<void> {
+  const item = page.locator(`[id="${questionId(question)}"]`);
+  await page.reload();
+  const wrong = wrongAnswer(question) as number[];
+  const right = rightAnswer(question) as number[];
+  const at = wrong.findIndex((category, index) => category !== right[index]);
+  const entry = item.locator(`.question-categorize > li[data-item="${at}"]`);
+  await answerQuestion(page, question, wrong);
+  await expect(item.locator(".question-categorize .question-diagnosis"), `${exercise}: one hint`).toHaveCount(1);
+  await expect(entry.locator(".question-diagnosis")).toBeVisible();
+  await expect(entry.locator("input").first()).toHaveAttribute("aria-invalid", "true");
+  await expect(item.locator(".question-reveal"), `${exercise}: no reason after a wrong answer`).toBeHidden();
+  await entry.locator(`input[value="${right[at]}"]`).check();
+  await expect(item.locator(".question-categorize .question-diagnosis"), `${exercise}: the hint goes`).toHaveCount(0);
+  await expect(entry.locator("input[aria-invalid]")).toHaveCount(0);
+  await expect(feedback(page, questionId(question)), `${exercise}: the old verdict goes`).toBeEmpty();
+}
+
 /** With JavaScript: a question of the question types, answered before its solution shows, right and wrong. */
 async function checkQuestion(
   page: Page,
@@ -1428,6 +1456,7 @@ async function checkQuestion(
   await answerQuestion(page, question, wrong);
   await wrongThenSolution(page, exercise.id, question, reasonFor(question, wrong));
   if (question.type === "multiple-choice") await expectNoOptionGivenAway(page, exercise.id, question);
+  if (question.type === "categorization") await expectItemMarked(page, exercise.id, question);
 }
 
 /**
@@ -1627,7 +1656,7 @@ async function checkGenerated(
   const task = generate(spec, seedOfNumber(SEED), data);
   const question = questionFor(spec, task, "de", templates);
   const address = `./${url}?seed=${SEED}#${exercise.id}`;
-  const legend = page.locator(`[id="${questionId(question)}"] legend`);
+  const legend = page.locator(`[id="${questionId(question)}"] legend.question-text`);
   const worked = page.locator(`[id="${exercise.id}"] .explainer-worked`);
   await page.goto(address);
   await expect(legend, "the deep link shows the task of its seed").toHaveText(
@@ -1654,7 +1683,7 @@ async function checkGenerated(
   );
   const next = generate(spec, seedOfNumber(number), data);
   const nextQuestion = questionFor(spec, next, "de", templates);
-  const nextLegend = page.locator(`[id="${questionId(nextQuestion)}"] legend`);
+  const nextLegend = page.locator(`[id="${questionId(nextQuestion)}"] legend.question-text`);
   await expect(nextLegend).toHaveText(plainText(taskText(spec, next, "de", templates)));
   if (seeds.length > 1) {
     expect(taskKey(spec, next, "de", templates), "a new task").not.toBe(taskKey(spec, task, "de", templates));
@@ -2278,7 +2307,7 @@ function explainerSuite(root: string, part: "content" | "runtime"): void {
         const assistant = await firstAssistant(page);
         const template = assistant.url;
         test.skip(!template.includes("{prompt}"), "the app's first assistant takes no prompt in its address");
-        await expect(page.locator(`[id="${questionId(question)}"] legend`)).toBeVisible();
+        await expect(page.locator(`[id="${questionId(question)}"] legend.question-text`)).toBeVisible();
         await switchOn(page, assistant.name);
         const wrong = task.mistakes.length > 0 ? answerFor(spec, task, question, 0) : wrongAnswer(question);
         await answerQuestion(page, question, wrong);
@@ -2346,7 +2375,7 @@ function explainerSuite(root: string, part: "content" | "runtime"): void {
         const task = generate(spec, seeds[n - 1] ?? n, data);
         const question = questionFor(spec, task, "de", templates);
         await page.goto(`./${generatedPage.url}?${exercise.id}=${SEED}&via=tutor#${exercise.id}`);
-        await expect(page.locator(`[id="${questionId(question)}"] legend`)).toBeVisible();
+        await expect(page.locator(`[id="${questionId(question)}"] legend.question-text`)).toBeVisible();
         const wrong = task.mistakes.length > 0 ? answerFor(spec, task, question, 0) : wrongAnswer(question);
         await answerQuestion(page, question, wrong);
         await expect(feedback(page, questionId(question))).toContainText(questionMessagesIn("de").wrong);
@@ -2385,7 +2414,7 @@ function explainerSuite(root: string, part: "content" | "runtime"): void {
         const task = generate(spec, seeds[n - 1] ?? n, data);
         const question = questionFor(spec, task, "de", templates);
         await page.goto(`./${generatedPage.url}?${exercise.id}=${SEED}&via=tutor#${exercise.id}`);
-        await expect(page.locator(`[id="${questionId(question)}"] legend`)).toBeVisible();
+        await expect(page.locator(`[id="${questionId(question)}"] legend.question-text`)).toBeVisible();
         const wrong = task.mistakes.length > 0 ? answerFor(spec, task, question, 0) : wrongAnswer(question);
         await answerQuestion(page, question, wrong);
         await page.getByRole("button", { name: questionMessagesIn("de").showSolution, exact: true }).click();
@@ -2418,7 +2447,7 @@ function explainerSuite(root: string, part: "content" | "runtime"): void {
         const task = generate(spec, seeds[n - 1] ?? n, data);
         const question = questionFor(spec, task, "de", templates);
         await page.goto(`./${generatedPage.url}?${exercise.id}=${SEED}&via=tutor#${exercise.id}`);
-        await expect(page.locator(`[id="${questionId(question)}"] legend`)).toBeVisible();
+        await expect(page.locator(`[id="${questionId(question)}"] legend.question-text`)).toBeVisible();
         const wrong = task.mistakes.length > 0 ? answerFor(spec, task, question, 0) : wrongAnswer(question);
         await answerQuestion(page, question, wrong);
         await expect(feedback(page, questionId(question))).toContainText(questionMessagesIn("de").wrong);

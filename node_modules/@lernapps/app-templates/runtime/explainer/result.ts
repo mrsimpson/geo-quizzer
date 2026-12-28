@@ -234,5 +234,9 @@ export function answerShown(question: Question, answer: Answer, lang: string): s
       return question.pairs
         .map((pair, index) => `${oneLine(pair.left)} → ${oneLine(rightEntries(question)[indices[index] ?? -1] ?? "?")}`)
         .join("; ");
+    case "categorization":
+      return question.items
+        .map((item, index) => `${oneLine(item.text)} → ${oneLine(question.categories[indices[index] ?? -1] ?? "?")}`)
+        .join("; ");
   }
 }

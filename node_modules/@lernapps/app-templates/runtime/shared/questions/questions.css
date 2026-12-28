@@ -95,6 +95,71 @@
   }
 }
 
+/* a categorization: each item over the whole width, its categories as buttons that wrap below it, so that the text
+   keeps its width on a phone; a word breaks only where it is longer than the line */
+.question-categorize {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.question-categorize > li {
+  padding: 0.5rem 0;
+}
+
+.question .question-categorize fieldset {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+}
+
+.question .question-categorize legend {
+  padding: 0;
+  font-weight: 400;
+}
+
+.question-categories {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: 0.375rem;
+}
+
+.question-category {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  box-sizing: border-box;
+  max-width: 100%;
+  min-height: 2.75rem;
+  padding: 0.25rem 0.75rem;
+  border: 1px solid var(--page-border);
+  border-radius: 0.375rem;
+  background: var(--page-background);
+  cursor: pointer;
+}
+
+.question-category > span {
+  min-width: 0;
+  overflow-wrap: break-word;
+}
+
+.question-category input {
+  flex: none;
+  margin: 0;
+}
+
+/* the chosen one by its border too, not by the dot alone */
+.question-category:has(input:checked) {
+  border-color: var(--page-accent);
+  box-shadow: 0 0 0 2px var(--page-accent);
+}
+
+.question-categorize .question-diagnosis {
+  margin: 0.375rem 0 0;
+}
+
 .question-hint {
   margin: 0 0 0.5rem;
   color: var(--page-muted);
@@ -431,6 +496,17 @@
    for a screen reader by aria-invalid. */
 .question-pairs li.question-pair-wrong select {
   border: 2px solid var(--page-wrong);
+}
+
+.question-categorize > li.question-pair-wrong {
+  padding-left: 0.5rem;
+  border-left: 4px solid var(--page-wrong);
+}
+
+.question-categorize > li.question-pair-wrong legend::after {
+  content: " ✗" / "";
+  color: var(--page-wrong);
+  font-weight: 700;
 }
 
 .question-order > li.question-pair-wrong {

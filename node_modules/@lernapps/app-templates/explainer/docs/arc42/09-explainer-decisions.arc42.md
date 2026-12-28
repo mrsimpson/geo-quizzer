@@ -206,6 +206,33 @@ addresses: qg-understandable, qg-checkable
 :::
 ```
 
+## A Categorization Names Its One Criterion and Explains Each Item
+
+Apps sorted items with matching and repeated labels, or with their own components. Categories mixed causes, places and
+rules, so an item fitted several; labels were cut to one item and gave it away; the feedback gave a count and no reason,
+or gave the solution. So a categorization is a question type of its own, shared by quiz and explainer
+(`dec-shared-runtime-direction`). It requires the one criterion, which the learner reads, and for every item a hint and
+a reason. A borderline item lists the other categories that count. Each item has its own radio group, so the text keeps
+the width of a phone. A wrong item is marked with its hint; changing it takes mark, hint and the verdict on the whole
+answer away, unlike the other types (`dec-feedback-for-checked-answer`), because a hint beside an item judges only the
+choice it was given for. The build rejects what it can decide, also a category without an item: most often an item is
+missing, no reason would explain why nothing belongs there, and allowing it later breaks no app. Rejected: matching with
+repeated right entries (it cannot take several items per category and has no reason per item); dragging into boxes (not
+reachable by keyboard without a second way, poor on a phone); a menu per item (the categories are hidden until opened);
+saying how many items belong to a category (the last ones follow by counting); a category that nothing belongs to as a
+wrong choice (`distractors` of matching say so explicitly; an empty category does not). With two categories a wrong
+item tells the right one; the README says to weigh another type then.
+
+```arc42
+:::decision
+id: dec-categorization
+title: A categorization sorts by one named criterion, with a hint and a reason for every item
+status: accepted
+date: 2026-12-26
+addresses: qg-understandable, qg-checkable
+:::
+```
+
 ## An Exercise Component Is an Exercise Like the Others
 
 An exercise component stood apart: no frame "Aufgabe", no solution after a wrong answer, no explanation after a right

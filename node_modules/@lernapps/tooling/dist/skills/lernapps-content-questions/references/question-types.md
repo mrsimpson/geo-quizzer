@@ -10,7 +10,7 @@ type Examples = { accepted?: ExampleAnswer[] /* 1+ */; rejected?: ExampleAnswer[
 type MaterialBlock = TextBlock | Formula | Figure | LabelledFigure | Table | Quote | Code
 type QuestionBase = {
   id: string /* id */
-  type: "single-choice" | "multiple-choice" | "true-false" | "number" | "ordering" | "matching"
+  type: "single-choice" | "multiple-choice" | "true-false" | "number" | "ordering" | "matching" | "categorization"
   text: Text
   material?: MaterialBlock[] /* 1+ */
   explanation: Text
@@ -32,6 +32,12 @@ type NumberQuestion = QuestionBase & {
 }
 type Ordering = QuestionBase & { type: "ordering"; items: Text[] /* 2..8 */ }
 type Matching = QuestionBase & { type: "matching"; pairsFrom?: "material"; distractors?: Text[] /* 1..4 */; pairs?: { left: Text; right: Text }[] /* 2..8 */ }
+type Categorization = QuestionBase & {
+  type: "categorization"
+  criterion: Text
+  categories: Text[] /* 2..5 */
+  items: ({ text: Text; category: string; hint: Text; reason: Text; alsoAccepted?: { category: string; reason: Text }[] /* 1..4 */ })[] /* 3..10 */
+}
 ```
 
 <!-- end of schema: question-types -->
@@ -41,6 +47,10 @@ type Matching = QuestionBase & { type: "matching"; pairsFrom?: "material"; distr
 - `ordering`: `items` in the right order; the page mixes them.
 - `matching`: `pairs` as they belong (page mixes the right side); `distractors` (1–4 wrong right entries); or
   `pairsFrom: material` from a `labelled-figure` in `material` (`legend: false`, marker left, text right).
+- `categorization`: sort `items` into `categories` by one `criterion`, which learners read ("Merkmal: Kontinent"). An
+  item names its category by its German name; `hint` shows when the item is wrong and names no category, `reason` once
+  it is right. `alsoAccepted`: a second defensible category with its reason. How to choose categories: rule
+  `quiz-clean-categories`.
 - `links` is optional: only where a source adds something to this question (`quiz-further-reading`). Types without
   options carry their background in `explanation`.
 - Optional `material`: shown between text and answers. A `figure` image (`images/<name>.svg|png|jpg|webp`, in

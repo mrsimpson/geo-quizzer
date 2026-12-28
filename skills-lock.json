@@ -34,14 +34,14 @@
       "sourceType": "node_modules",
       "skillPath": "skills/process/lernapps-content-growth/SKILL.md",
       "version": "0.12.3",
-      "computedHash": "b909c7fd2b08f31efb1de8d06a6638fed42c478437741d090ff4542b55d2e57f"
+      "computedHash": "e2c8bd1047c1bfbe4a8261de942528930beabf1380f3f96317872aec24a1c6db"
     },
     "lernapps-content-questions": {
       "source": "@lernapps/tooling",
       "sourceType": "node_modules",
       "skillPath": "skills/content/lernapps-content-questions/SKILL.md",
       "version": "0.12.3",
-      "computedHash": "6d6cb9bea84fbe3bfd47360284654642526613ee235f37d3769d74343c289bb4"
+      "computedHash": "68f0e2dfda8bf705f567cf19cf52e34607d56fe85f3d896ddcb02973934d17fd"
     },
     "lernapps-content-research": {
       "source": "@lernapps/tooling",
@@ -55,7 +55,7 @@
       "sourceType": "node_modules",
       "skillPath": "skills/content/lernapps-exercise-patterns/SKILL.md",
       "version": "0.12.3",
-      "computedHash": "90b1f884dca0e0287edb906d6377740ea69dad639da062ecee7795c6c6b37ff3"
+      "computedHash": "3a9af717f161ea899abf7a15b41c07b73465a6fdfcaa1a541bfa25b7c7253736"
     },
     "lernapps-github": {
       "source": "@lernapps/tooling",
@@ -82,7 +82,7 @@
       "source": "lernapps/tooling",
       "sourceType": "github",
       "skillPath": "skills/process/lernapps-learner-check/SKILL.md",
-      "computedHash": "bd97c1086e38754e11aecd16d9aa7da4b7811daca68ae566863142748644e740"
+      "computedHash": "ab16e2f97c50f5d1a12740748c31c744b332bfc9dac3a1e602289e137bdf9b75"
     },
     "lernapps-listing": {
       "source": "@lernapps/tooling",
@@ -96,7 +96,7 @@
       "sourceType": "node_modules",
       "skillPath": "skills/content/lernapps-map-assignment/SKILL.md",
       "version": "0.12.3",
-      "computedHash": "af9bd7ad3f4ea7fd1740cf78c92a09cd4450962b913b7e3bd429c226a29783d2"
+      "computedHash": "306186bcb9018248e91d8d4ec088c9038171198ea1b303a80eca239d7e7adf1e"
     }
   }
 }

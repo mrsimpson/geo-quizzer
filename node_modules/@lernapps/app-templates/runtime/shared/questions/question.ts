@@ -1,5 +1,5 @@
-// The questions of a lernapps app and what counts as a right answer: the six types (single choice, multiple choice,
-// true/false, number, ordering, matching), a learner's answer and its check, the right and a wrong answer, the order
+// The questions of a lernapps app and what counts as a right answer: the seven types (single choice, multiple choice,
+// true/false, number, ordering, matching, categorization), a learner's answer and its check, the right and a wrong answer, the order
 // in which a page shows the mixed entries. Used at build time (validation, rendering), in the browser (the engine)
 // and by the end-to-end tests, so all three agree, by every archetype that has questions (the quiz, the explainer).
 // A learner text is a string; an app in several languages writes each as a map of texts by language,
@@ -121,13 +121,45 @@ export function materialPairs(question: Matching<Text>): Matching<Text>["pairs"]
   });
 }
 
+/** An item to sort. `category` and those of `alsoAccepted` are names of the question's categories. */
+export interface CategoryItem<T extends Text = string> {
+  text: T;
+  category: string;
+  /** What a learner who put it elsewhere reads; names no category. */
+  hint: T;
+  reason: T;
+  /** For a borderline item: other categories that count as right, each with why. */
+  alsoAccepted?: { category: string; reason: T }[];
+}
+
+/**
+ * Items to sort into `categories` by one `criterion`. A category is named in an item by its German name; questionIn
+ * gives names and items in one language.
+ */
+export interface Categorization<T extends Text = string> extends Base<T> {
+  type: "categorization";
+  criterion: T;
+  categories: T[];
+  items: CategoryItem<T>[];
+}
+
+/** The indices of the categories that count as right for an item, its own first. */
+export function acceptedCategories(question: Categorization, item: number): number[] {
+  const entry = question.items[item];
+  if (entry === undefined) return [];
+  return [entry.category, ...(entry.alsoAccepted ?? []).map((other) => other.category)].map((name) =>
+    question.categories.indexOf(name),
+  );
+}
+
 export type Question<T extends Text = string> =
   | SingleChoice<T>
   | MultipleChoice<T>
   | TrueFalse<T>
   | NumberQuestion<T>
   | Ordering<T>
-  | Matching<T>;
+  | Matching<T>
+  | Categorization<T>;
 
 /** The question types. */
 export const QUESTION_TYPES: readonly Question["type"][] = [
@@ -137,6 +169,7 @@ export const QUESTION_TYPES: readonly Question["type"][] = [
   "number",
   "ordering",
   "matching",
+  "categorization",
 ];
 
 /** Each learner text of a question with its place in it: ["options", 1, "info"]. */
@@ -172,6 +205,18 @@ export function questionTexts(question: Question<Text>): { path: (string | numbe
         texts.push({ path: ["pairs", index, "right"], text: pair.right });
       });
       question.distractors?.forEach((text, index) => texts.push({ path: ["distractors", index], text }));
+      break;
+    case "categorization":
+      texts.push({ path: ["criterion"], text: question.criterion });
+      question.categories.forEach((text, index) => texts.push({ path: ["categories", index], text }));
+      question.items.forEach((item, index) => {
+        for (const field of ["text", "hint", "reason"] as const) {
+          texts.push({ path: ["items", index, field], text: item[field] });
+        }
+        item.alsoAccepted?.forEach((other, at) =>
+          texts.push({ path: ["items", index, "alsoAccepted", at, "reason"], text: other.reason }),
+        );
+      });
       break;
     case "true-false":
       break;
@@ -243,6 +288,34 @@ export function questionIn(question: Question<Text>, lang: string): Question {
         })),
         ...(question.distractors === undefined ? {} : { distractors: question.distractors.map(t) }),
       };
+    case "categorization": {
+      // an item names its category by its German name: give it in the page's language
+      const names = question.categories.map((category) => inLanguage(category, "de"));
+      const name = (german: string) => {
+        const category = question.categories[names.indexOf(german)];
+        return category === undefined ? german : t(category);
+      };
+      return {
+        ...base,
+        type: question.type,
+        criterion: t(question.criterion),
+        categories: question.categories.map(t),
+        items: question.items.map((item) => ({
+          text: t(item.text),
+          category: name(item.category),
+          hint: t(item.hint),
+          reason: t(item.reason),
+          ...(item.alsoAccepted === undefined
+            ? {}
+            : {
+                alsoAccepted: item.alsoAccepted.map((other) => ({
+                  category: name(other.category),
+                  reason: t(other.reason),
+                })),
+              }),
+        })),
+      };
+    }
   }
 }
 
@@ -256,7 +329,8 @@ export const questionId = (question: Pick<Question, "id">): string => `frage-${q
  * - true/false: the choice;
  * - number: the text the learner typed;
  * - ordering: for each item (index in the right order), the place the learner gave it, from 0;
- * - matching: for each pair's left entry, the index of the right entry the learner chose (a distractor's index follows those of the pairs).
+ * - matching: for each pair's left entry, the index of the right entry the learner chose (a distractor's index follows those of the pairs);
+ * - categorization: for each item (in the order written), the index of the category the learner chose.
  */
 export type Answer = number | readonly number[] | boolean | string;
 
@@ -296,13 +370,17 @@ export function isCorrect(question: Question, answer: Answer): boolean {
       return isIndexList(answer) && answer.length === question.items.length && answer.every((place, i) => place === i);
     case "matching":
       return isIndexList(answer) && answer.length === question.pairs.length && answer.every((pair, i) => pair === i);
+    case "categorization":
+      return (
+        isIndexList(answer) && answer.length === question.items.length && matchedPairs(question, answer).every(Boolean)
+      );
   }
 }
 
 /**
  * Why `answer` to `question` is wrong, as specifically as the question says it: for a choice the background of each
- * wrong option the learner chose (with the option), for a number the message of the typical mistake it matches; else
- * the question's hint. None for a right answer, nor when the question says nothing more.
+ * wrong option the learner chose (with the option), for a number the message of the typical mistake it matches, for a
+ * categorization the hint of each item put elsewhere (with the item); else the question's hint. None for a right answer, nor when the question says nothing more.
  */
 export function wrongReasons(question: Question, answer: Answer): { option?: string; text: string }[] {
   if (isCorrect(question, answer)) return [];
@@ -324,6 +402,12 @@ export function wrongReasons(question: Question, answer: Answer): { option?: str
         : question.mistakes?.find((candidate) => within(value, candidate.answer, question.tolerance));
     if (mistake !== undefined) specific.push({ text: mistake.message });
   }
+  if (question.type === "categorization") {
+    matchedPairs(question, answer).forEach((right, index) => {
+      const item = question.items[index];
+      if (!right && item !== undefined) specific.push({ option: item.text, text: item.hint });
+    });
+  }
   if (specific.length > 0) return specific;
   return question.hint === undefined ? [] : [{ text: question.hint }];
 }
@@ -341,14 +425,21 @@ export function retryReasons(question: Question, answer: Answer): { option?: str
 }
 
 /**
- * For each pair of a matching question, whether the learner's answer matches it, and for each item of an ordering
- * question, whether it has its place: what a retry may mark without giving the right entry or place away. None for
- * another question type or an answer of the wrong shape.
+ * For each pair of a matching question, whether the learner's answer matches it, for each item of an ordering
+ * question, whether it has its place, and for each item of a categorization, whether its category counts as right:
+ * what a retry may mark without giving the right entry, place or category away. None for another question type or an
+ * answer of the wrong shape.
  */
-export const matchedPairs = (question: Question, answer: Answer): boolean[] =>
-  (question.type === "matching" || question.type === "ordering") && isIndexList(answer)
-    ? (question.type === "matching" ? question.pairs : question.items).map((_entry, index) => answer[index] === index)
-    : [];
+export function matchedPairs(question: Question, answer: Answer): boolean[] {
+  if (!isIndexList(answer)) return [];
+  if (question.type === "categorization") {
+    return question.items.map((_item, index) => acceptedCategories(question, index).includes(answer[index] ?? -1));
+  }
+  if (question.type !== "matching" && question.type !== "ordering") return [];
+  return (question.type === "matching" ? question.pairs : question.items).map(
+    (_entry, index) => answer[index] === index,
+  );
+}
 
 /** Whether a multiple-choice answer chose only right options, but not all of them. */
 export const missesRight = (question: Question, answer: Answer): boolean =>
@@ -373,11 +464,12 @@ export function isComplete(question: Question, answer: Answer | undefined): answ
       // every item placed, and no place given twice: two items cannot share a place
       return isIndexList(answer) && placed(answer) && new Set(answer).size === answer.length;
     case "matching":
+    case "categorization":
       return isIndexList(answer) && placed(answer);
   }
 }
 
-/** Whether every entry of an ordering or matching answer has its choice. */
+/** Whether every entry of an ordering, matching or categorization answer has its choice. */
 const placed = (answer: readonly number[]) => answer.every((value) => Number.isInteger(value) && value >= 0);
 
 /** Whether an ordering answer gives every item a place, but some place twice. */
@@ -409,6 +501,8 @@ export function rightAnswer(question: Question): Answer {
       return question.items.map((_item, index) => index);
     case "matching":
       return question.pairs.map((_pair, index) => index);
+    case "categorization":
+      return question.items.map((_item, index) => acceptedCategories(question, index)[0] ?? -1);
   }
 }
 
@@ -430,6 +524,14 @@ export function wrongAnswer(question: Question): Answer {
       return question.items.map((_item, index) => question.items.length - 1 - index);
     case "matching":
       return question.pairs.map((_pair, index) => (index + 1) % question.pairs.length);
+    case "categorization": {
+      // the first item that has a wrong category goes there; the others stay right
+      const wrong = question.items.map((_item, index) =>
+        question.categories.findIndex((_name, category) => !acceptedCategories(question, index).includes(category)),
+      );
+      const first = wrong.findIndex((category) => category >= 0);
+      return (rightAnswer(question) as number[]).map((category, index) => (index === first ? wrong[index]! : category));
+    }
   }
 }
 
@@ -478,5 +580,22 @@ export function mixed(length: number, id: string): number[] {
   for (let attempt = 0; ; attempt++) {
     const order = shuffled(length, hash(`${id}#${attempt}`));
     if (length < 2 || order.some((value, index) => value !== index)) return order;
+  }
+}
+
+/**
+ * The order in which the page shows the items of a categorization, given the category of each as written: mixed, the
+ * same on every build, never the order written and never grouped by category (items of one category side by side
+ * would tell that they belong together), where any order can be ungrouped: two categories, one of them with two items.
+ */
+export function categoryOrder(categories: readonly string[], id: string): number[] {
+  const distinct = new Set(categories).size;
+  const separable = distinct > 1 && distinct < categories.length;
+  const runs = (order: readonly number[]) =>
+    order.filter((index, at) => at === 0 || categories[index] !== categories[order[at - 1]!]).length;
+  for (let attempt = 0; ; attempt++) {
+    const order = shuffled(categories.length, hash(`${id}#${attempt}`));
+    if (order.every((value, index) => value === index) && categories.length > 1) continue;
+    if (!separable || runs(order) > distinct) return order;
   }
 }

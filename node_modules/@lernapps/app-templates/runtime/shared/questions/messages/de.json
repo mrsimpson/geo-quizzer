@@ -39,5 +39,10 @@
   "tolerance": "(erlaubte Abweichung: {tolerance})",
   "rightOption": "richtige Antwort",
   "yourChoice": "deine Wahl",
-  "moreReading": "Mehr dazu:"
+  "moreReading": "Mehr dazu:",
+  "incompleteCategorization": "Ordne zuerst jeden Eintrag ein.",
+  "categorizeHint": "Ordne jeden Eintrag ein. Merkmal:",
+  "categorizedRight": "Richtig eingeordnet: {right} von {total}. Ändere die markierten Einträge.",
+  "categorizedWrong": "noch nicht richtig",
+  "alsoRight": "auch richtig:"
 }

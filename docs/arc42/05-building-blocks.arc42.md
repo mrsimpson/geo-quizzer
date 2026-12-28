@@ -1,6 +1,6 @@
 # Building Blocks
 
-<!-- From @lernapps/app-templates 0.45.6 (the generic part and the interactive extension): lernapps update replaces this file except the app sections, between <!-- app: begin … --> and <!-- app: end … -->, which hold the app's own architecture. -->
+<!-- From @lernapps/app-templates 0.46.0 (the generic part and the interactive extension): lernapps update replaces this file except the app sections, between <!-- app: begin … --> and <!-- app: end … -->, which hold the app's own architecture. -->
 
 The generic part has three roots that every app shares: the shared runtime of `@lernapps/app-templates`, the tooling
 helpers of `@lernapps/tooling` and the skills the app commits.
@@ -112,7 +112,7 @@ protocol: TypeScript imports (runtime/shared/blocks), @lernapps/app-templates/bl
 
 ### Questions
 
-Built, for every archetype that has questions. It holds the six question types and decides what counts as a right
+Built, for every archetype that has questions. It holds the seven question types and decides what counts as a right
 answer. The same decision holds at build, in the browser and in the tests. The quiz asks the questions; the explainer
 uses them in its exercises. Neither archetype imports the other.
 

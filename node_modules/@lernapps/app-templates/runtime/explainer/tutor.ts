@@ -60,6 +60,11 @@ interface Words {
   /** A vocabulary block: its words, and the parts of an entry. */
   vocabulary: { vocabulary: string; example: string; note: string; falseFriend: string };
   exerciseHere: string;
+  /** A categorization: its criterion, its categories, each item with its category, reason and hint. */
+  criterion: string;
+  categories: string;
+  sorted: string;
+  alsoCategory: string;
   /** An open task: its points, the model answer, the ways to answer, how to help. */
   points: string;
   pointContent: string;
@@ -105,6 +110,10 @@ const WORDS: Readonly<Record<string, Words>> = {
     selfTest: "Kurztest",
     vocabulary: { vocabulary: "Vokabeln", example: "Beispiel", note: "Hinweis", falseFriend: "Falscher Freund" },
     exerciseHere: "Aufgabe `{id}` (unten)",
+    criterion: "Einzuordnen nach",
+    categories: "Kategorien",
+    sorted: "Einträge (Kategorie – Begründung; Hinweis, den die App bei falscher Wahl zeigt)",
+    alsoCategory: "Grenzfall, auch richtig",
     points: "Eine gute Antwort enthält (P1, P2 … wie die App sie nennt)",
     pointContent: "Inhalt",
     pointForm: "Form",
@@ -124,6 +133,7 @@ const WORDS: Readonly<Record<string, Words>> = {
       number: "eine Zahl eintippen",
       ordering: "die Einträge in die richtige Reihenfolge bringen (die App zeigt sie gemischt)",
       matching: "jedem Eintrag links den passenden rechts zuordnen",
+      categorization: "jeden Eintrag in eine Kategorie einordnen (die App zeigt die Einträge gemischt)",
       choice: "eine Antwort wählen",
       set: "alle richtigen Antworten wählen",
       order: "die Einträge in die richtige Reihenfolge bringen (die App zeigt sie gemischt)",
@@ -174,6 +184,10 @@ const WORDS: Readonly<Record<string, Words>> = {
     selfTest: "Short test",
     vocabulary: { vocabulary: "Vocabulary", example: "Example", note: "Note", falseFriend: "False friend" },
     exerciseHere: "Exercise `{id}` (below)",
+    criterion: "Sort by",
+    categories: "Categories",
+    sorted: "Items (category – reason; hint the app shows for a wrong choice)",
+    alsoCategory: "Borderline, also right",
     points: "A good answer has (P1, P2 … as the app names them)",
     pointContent: "content",
     pointForm: "form",
@@ -193,6 +207,7 @@ const WORDS: Readonly<Record<string, Words>> = {
       number: "type a number",
       ordering: "put the items in the right order (the app shows them shuffled)",
       matching: "match each item on the left with one on the right",
+      categorization: "sort each item into a category (the app shows the items shuffled)",
       choice: "choose one answer",
       set: "choose all right answers",
       order: "put the items in the right order (the app shows them shuffled)",
@@ -252,6 +267,18 @@ function questionPart(question: Question, lang: string, words: Words): string[] 
     for (const option of question.options) {
       const info = option.info.trim() === "" ? "" : ` – ${line(option.info)}`;
       lines.push(`  - ${option.correct ? words.right : words.wrong} ${line(option.text)}${info}`);
+    }
+  }
+  if (question.type === "categorization") {
+    lines.push(`- ${words.criterion}: ${line(question.criterion)}`);
+    lines.push(`- ${words.categories}: ${question.categories.map(line).join("; ")}`);
+    lines.push(`- ${words.sorted}:`);
+    for (const item of question.items) {
+      lines.push(`  - ${line(item.text)}: ${line(item.category)} – ${line(item.reason)}`);
+      for (const other of item.alsoAccepted ?? []) {
+        lines.push(`    - ${words.alsoCategory}: ${line(other.category)} – ${line(other.reason)}`);
+      }
+      lines.push(`    - ${words.hint}: ${line(item.hint)}`);
     }
   }
   lines.push(`- ${words.solution}: ${line(plainText(answerText(question, lang)))}`);
@@ -566,6 +593,7 @@ export function exercisePart(
     case "number":
     case "ordering":
     case "matching":
+    case "categorization":
       return { id: block.id, type: block.type, lines: questionPart(questionIn(block, lang), lang, words) };
     default:
       return undefined;

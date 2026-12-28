@@ -39,5 +39,10 @@
   "tolerance": "(allowed difference: {tolerance})",
   "rightOption": "right answer",
   "yourChoice": "your choice",
-  "moreReading": "More on it:"
+  "moreReading": "More on it:",
+  "incompleteCategorization": "Sort every item first.",
+  "categorizeHint": "Sort each item. Criterion:",
+  "categorizedRight": "Sorted correctly: {right} of {total}. Change the marked items.",
+  "categorizedWrong": "not right yet",
+  "alsoRight": "also right:"
 }

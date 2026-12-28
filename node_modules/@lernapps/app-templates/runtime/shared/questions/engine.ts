@@ -3,7 +3,7 @@
 // the most specific reason of a wrong answer; then the solution shows: the background of every option with the right
 // ones and the learner's choice marked, the explanation and further reading. A question can also be tried again
 // (retry), as an exercise is; a wrong matching or ordering then marks its wrong pairs or places and says how many are right, without the
-// right entries, and a wrong multiple choice gives the background of one wrong option chosen at most, so that it tells
+// right entries, a wrong categorization marks the items put elsewhere, each with its hint, without the right category, and a wrong multiple choice gives the background of one wrong option chosen at most, so that it tells
 // no option as right. The question's own texts are in the page's language (the option `lang`, German by
 // default). The browser imports only this module of the questions (@lernapps/app-templates/questions/engine), which
 // has no build-time code: its types and the id of a question. Used on the element that renderQuestion rendered:
@@ -26,6 +26,7 @@ import {
   shuffled,
   wrongReasons,
   type Answer,
+  type Categorization,
   type Question,
 } from "./question.ts";
 
@@ -55,6 +56,14 @@ export function readAnswer(question: Question, form: HTMLFormElement): Answer | 
       const answer: number[] = [];
       for (const select of form.querySelectorAll<HTMLSelectElement>("select[data-left]")) {
         answer[Number(select.dataset["left"])] = select.value === "" ? -1 : Number(select.value);
+      }
+      return answer;
+    }
+    case "categorization": {
+      const answer: number[] = [];
+      for (const entry of form.querySelectorAll<HTMLElement>(".question-categorize > li[data-item]")) {
+        const checked = entry.querySelector<HTMLInputElement>("input:checked");
+        answer[Number(entry.dataset["item"])] = checked === null ? -1 : Number(checked.value);
       }
       return answer;
     }
@@ -187,6 +196,42 @@ export function startQuestion(item: HTMLElement, question: Question, options: St
     entry.classList.remove("question-pair-wrong");
     entry.querySelector(".question-order-wrong")?.remove();
   };
+  /** Unmarks an item of a categorization that was marked wrong, and takes its hint away. */
+  const unmarkItem = (entry: HTMLElement) => {
+    entry.classList.remove("question-pair-wrong");
+    for (const mark of entry.querySelectorAll(".question-item-wrong, .question-diagnosis")) mark.remove();
+    for (const control of entry.querySelectorAll("input")) control.removeAttribute("aria-invalid");
+    entry.querySelector("fieldset")?.removeAttribute("aria-describedby");
+  };
+  /**
+   * Marks the items of a categorization put elsewhere, each with its hint beside it, and says how many are right. No
+   * category is named. The hints are what the feedback says about the answer (onAnswer).
+   */
+  const markItems = (categorization: Categorization, answer: Answer) => {
+    const matched = matchedPairs(categorization, answer);
+    for (const entry of form.querySelectorAll<HTMLElement>(".question-categorize > li[data-item]")) {
+      unmarkItem(entry);
+      const index = Number(entry.dataset["item"]);
+      const item = categorization.items[index];
+      if (matched[index] !== false || item === undefined) continue;
+      entry.classList.add("question-pair-wrong");
+      for (const control of entry.querySelectorAll("input")) control.setAttribute("aria-invalid", "true");
+      // a mark for a screen reader in the group's name, beside the ✗ that the stylesheet draws
+      const mark = doc.createElement("span");
+      mark.className = "question-item-wrong question-sr";
+      mark.textContent = ` (${t("categorizedWrong")})`;
+      entry.querySelector("legend")?.append(mark);
+      const hint = doc.createElement("p");
+      hint.className = "question-diagnosis";
+      hint.id = `${entry.closest(".question")?.id ?? categorization.id}-hinweis-${index}`;
+      if (options.format) hint.innerHTML = options.format(item.hint);
+      else hint.textContent = item.hint;
+      entry.append(hint);
+      entry.querySelector("fieldset")?.setAttribute("aria-describedby", hint.id);
+      said.push(`${optionLabel(item.text)} ${item.hint}`);
+    }
+    line(t("categorizedRight", { right: matched.filter(Boolean).length, total: matched.length }), undefined, false);
+  };
   /**
    * Marks the pairs of a matching answer, or the items of an ordering, that are wrong and says how many are right;
    * unmarks one on a change.
@@ -217,6 +262,15 @@ export function startQuestion(item: HTMLElement, question: Question, options: St
       false,
     );
   };
+  // a changed item of a categorization: its mark and hint go, and the verdict on the whole answer with its count
+  form.addEventListener("change", (event) => {
+    const input = event.target;
+    if (question.type !== "categorization" || !(input instanceof HTMLInputElement)) return;
+    const entry = input.closest<HTMLElement>(".question-categorize > li");
+    if (entry) unmarkItem(entry);
+    feedback.textContent = "";
+    feedback.className = "question-feedback";
+  });
   form.addEventListener("change", (event) => {
     const select = event.target;
     if (!(select instanceof HTMLSelectElement) || select.dataset["left"] === undefined) return;
@@ -235,6 +289,27 @@ export function startQuestion(item: HTMLElement, question: Question, options: St
     if (right && (question.type === "single-choice" || question.type === "multiple-choice")) {
       const infos = solution?.querySelector<HTMLElement>(".question-infos");
       if (infos) infos.hidden = true;
+    }
+    // a categorization: each item's line of the category the learner chose, if it is one that counts
+    if (question.type === "categorization" && Array.isArray(last)) {
+      (last as readonly number[]).forEach((category, index) => {
+        const entry = solution?.querySelector<HTMLElement>(`[data-item="${index}"]`);
+        if (!entry) return;
+        const badge = doc.createElement("span");
+        badge.className = "question-badge question-badge-chosen";
+        badge.textContent = t("yourChoice");
+        const counted = entry.querySelector<HTMLElement>(`[data-category="${category}"]`);
+        if (counted) {
+          counted.append(" ", badge);
+          return;
+        }
+        // a choice that does not count: the item is marked, and the badge says what was chosen
+        const name = question.categories[category] ?? "";
+        if (options.format) badge.insertAdjacentHTML("beforeend", `: ${options.format(name)}`);
+        else badge.append(`: ${name}`);
+        entry.classList.replace("question-info-right", "question-info-chosen");
+        entry.querySelector(".question-info-head")?.append(" ", badge);
+      });
     }
     for (const index of last === undefined ? [] : chosenOptions(question, last)) {
       const option = solution?.querySelector<HTMLElement>(`[data-option="${index}"]`);
@@ -291,12 +366,16 @@ export function startQuestion(item: HTMLElement, question: Question, options: St
       // the most specific reason: the diagnosis, else what the question says about this answer; the background of a
       // chosen option only where the solution does not show it right away
       const diagnosis = options.diagnose?.(answer);
+      // a categorization that may be tried again gives each hint beside its item (markItems)
+      const beside = options.retry === true && question.type === "categorization";
       const reasons =
         diagnosis !== undefined
           ? [{ text: diagnosis }]
-          : options.retry === true
-            ? retryReasons(question, answer)
-            : wrongReasons(question, answer).filter((reason) => reason.option === undefined);
+          : beside
+            ? []
+            : options.retry === true
+              ? retryReasons(question, answer)
+              : wrongReasons(question, answer).filter((reason) => reason.option === undefined);
       for (const reason of reasons) line(reason.text, reason.option);
       // a multiple choice that may be tried again says neither which chosen options are right nor that one is missing
       // (missingRight would tell the chosen ones as right): only that each needs another look (lernapps/apps#417)
@@ -304,12 +383,13 @@ export function startQuestion(item: HTMLElement, question: Question, options: St
       const missing = !choices && missesRight(question, answer);
       if (diagnosis === undefined && missing) line(t("missingRight"));
       if (choices) line(t("checkEachChoice"));
-      else if (options.retry === true && reasons.length === 0 && !missing) {
+      else if (options.retry === true && !beside && reasons.length === 0 && !missing) {
         line(t(question.type === "true-false" ? "lookAgainStatement" : "lookAgain"));
       }
       // a matching or ordering question that may be tried again: how many pairs or places are right, and the wrong ones
       // marked; the solution stays hidden, so the right entries are not given away
-      if (options.retry === true) markPairs(answer);
+      if (beside) markItems(question as Categorization, answer);
+      else if (options.retry === true) markPairs(answer);
     }
     // further reading shows at once after a wrong answer too, not only under "Lösung"
     if (!right && options.retry === true && !item.querySelector(".question-feedback-row > .question-more")) {
